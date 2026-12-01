@@ -56,18 +56,26 @@ jobs:
           gh api -X POST "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" \
             -f content=eyes >/dev/null || true
 
-      # one /draw at a time, in comment order: wait for every earlier run of
-      # this workflow that is still queued or running
-      - name: wait for earlier /draw runs
+      # one /draw at a time PER PR, in comment order: wait for every earlier
+      # run of this workflow on the same PR that is still queued or running.
+      # Waiting for ALL of them serialized five scenarios on five different
+      # PRs behind each other; different PRs touch different drawings, and
+      # each sync has its own scope and its own files in the pod.
+      # displayTitle is the PR title, the only per-PR field `gh run list` has.
+      - name: wait for earlier /draw runs on this PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          PR_TITLE: ${{ github.event.issue.title }}
         run: |
           for i in $(seq 1 160); do
-            n=$(gh run list --workflow agent-edit.yml --limit 50 \
-                  --json databaseId,status \
+            # $PR_TITLE through jq's env, not string interpolation: a PR
+            # title with a quote in it would break the filter
+            n=$(gh run list --workflow agent-edit.yml --limit 100 \
+                  --json databaseId,status,displayTitle \
                   --jq "[.[] | select(.databaseId < ${{ github.run_id }}) |
-                         select(.status != \"completed\")] | length")
+                         select(.status != \"completed\") |
+                         select(.displayTitle == env.PR_TITLE)] | length")
             [ "${n:-0}" = "0" ] && exit 0
             echo "waiting for $n earlier run(s)..."
             sleep 15
