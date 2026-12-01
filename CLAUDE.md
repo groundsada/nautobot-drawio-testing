@@ -111,7 +111,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 86 tests
+python3 tools/test_pipeline.py                                    # 87 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
