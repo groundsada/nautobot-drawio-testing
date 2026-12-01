@@ -72,7 +72,9 @@ render and a Mermaid diagram built from Nautobot's read-back
 - The model never writes XML or styles. New capabilities are new ops in the
   `Edit` class, each validating its references, plus a line in the prompt.
 - Each op applies on its own: a failing op is rolled back (tree snapshot)
-  and reported as `! not applied`, the rest still lands. A plan where
+  and reported as `! not applied`, the rest still lands. A plan with no
+  edits but a reason ("there is no database server") exits 3: the run stays
+  green and the reply is "Nothing to do", not a red "Edit not applied". A plan where
   nothing applies writes nothing. Big requests run in stages (`"done":
   false`, up to 6), each planned against the drawing the last one left.
 - A new real overlap (device on device, block on block, panel on block, or
