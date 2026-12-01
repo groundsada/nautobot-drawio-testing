@@ -1207,6 +1207,22 @@ def test_sync_is_scoped_to_its_drawing():
     assert r.returncode == 2 and "no scope" in r.stderr, r.stderr[-300:]
 
 
+def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
+    """On the MIT drawing the model badged every router 'router' and lost the
+    SiteRM front end to shape 'controller'. A type is refused as a logo; an
+    unknown shape draws a box, reported, and the device still exists."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_logo", "logo": "router", "on": "border-1"},
+        {"op": "add_device", "name": "siterm-fe", "role": "controller", "in": "MIT",
+         "shape": "controller"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "device type, not a vendor logo" in r.stdout and not _objs(out, "logo")
+    assert "no shape 'controller', drawn as a box" in r.stdout
+    assert "siterm-fe" in [o.get("label") for o in _objs(out, "device")]
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
