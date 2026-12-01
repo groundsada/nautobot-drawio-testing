@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="drawio" pages="1">
+  <diagram name="leafspine" id="leafspine-1">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="0" page="1" pageScale="1" pageWidth="1240" pageHeight="960" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=26;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=middle;" vertex="1" parent="1" id="title" value="Leaf-spine GPU fabric">
+          <mxGeometry x="40" y="24" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=13;fontColor=#64748b;align=left;verticalAlign=middle;" vertex="1" parent="1" id="subtitle" value="Source of truth for Nautobot. Edit on a PR with &lt;b&gt;/draw&lt;/b&gt;, write with &lt;b&gt;/apply&lt;/b&gt;.">
+          <mxGeometry x="40" y="62" width="760" height="26" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;" vertex="1" parent="1" id="legend" value="Capacity">
+          <mxGeometry x="40" y="900" width="320" height="170" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#64748b;strokeColor=none;" vertex="1" parent="1" id="legend-0" value="">
+          <mxGeometry x="56" y="951.0" width="56" height="2" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t0" value="10G">
+          <mxGeometry x="122" y="942" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0891b2;strokeColor=none;" vertex="1" parent="1" id="legend-1" value="">
+          <mxGeometry x="56" y="980.5" width="56" height="3" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t1" value="25G">
+          <mxGeometry x="122" y="972" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#111827;strokeColor=none;" vertex="1" parent="1" id="legend-2" value="">
+          <mxGeometry x="56" y="1010.0" width="56" height="4" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t2" value="100G">
+          <mxGeometry x="122" y="1002" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#2563eb;strokeColor=none;" vertex="1" parent="1" id="legend-3" value="">
+          <mxGeometry x="56" y="1039.0" width="56" height="6" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t3" value="400G">
+          <mxGeometry x="122" y="1032" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#7c3aed;strokeColor=none;" vertex="1" parent="1" id="legend-4" value="">
+          <mxGeometry x="206" y="948.0" width="56" height="8" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t4" value="800G">
+          <mxGeometry x="272" y="942" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0d9488;strokeColor=none;" vertex="1" parent="1" id="legend-5" value="">
+          <mxGeometry x="206" y="977.0" width="56" height="10" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t5" value="1.2T">
+          <mxGeometry x="272" y="972" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#db2777;strokeColor=none;" vertex="1" parent="1" id="legend-6" value="">
+          <mxGeometry x="206" y="1006.0" width="56" height="12" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t6" value="1.6T">
+          <mxGeometry x="272" y="1002" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#d97706;strokeColor=none;" vertex="1" parent="1" id="legend-7" value="">
+          <mxGeometry x="206" y="1035.0" width="56" height="14" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t7" value="2.4T">
+          <mxGeometry x="272" y="1032" width="70" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
