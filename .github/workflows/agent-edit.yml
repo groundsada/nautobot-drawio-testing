@@ -327,7 +327,7 @@ jobs:
               ? `### No change\n\nThe plan applied but left the drawing identical, so nothing was committed or written.\n\n\`\`\`\n${log}\n\`\`\``
               : ok
               ? [`### Drawing and Nautobot updated (\`${process.env.NAME}\`)` +
-                   (/! not applied/.test(log) ? ' — some parts not applied, see the ! lines' : ''),
+                   (/! not (applied|done)/.test(log) ? ' — some parts not done, see the ! lines' : ''),
                  summary && `> ${summary}`,
                  '```\n' + log + '\n```',
                  `#### Drawing (\`${process.env.SHA.slice(0, 7)}\`)`, img,
