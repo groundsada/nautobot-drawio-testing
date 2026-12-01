@@ -100,7 +100,9 @@ render and a Mermaid diagram built from Nautobot's read-back
   explicit `a_ports`/`b_ports`), deterministically, so re-runs converge.
   Drawn ports (`kind="port"`, child cells of their device, from `add_ports`)
   are interfaces too; a link into a device with drawn ports claims free ones
-  (`Edit.claim_ports`), so cables land on real port names.
+  (`Edit.claim_ports`), so cables land on real port names, growing the
+  drawn row when every port is taken -- a third spine wired to four full
+  leaves gave Nautobot a made-up `to spine-3` while the picture showed ten.
 - After all ops, `Edit.run` settles the layout: grown blocks push neighbours
   (and the legend) aside, then every line whose end moved is re-routed.
 - Logos are vendored in `logos/` (`tools/fetch_logos.py`, simple-icons CC0);
@@ -114,7 +116,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 88 tests
+python3 tools/test_pipeline.py                                    # 89 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
