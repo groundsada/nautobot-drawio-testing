@@ -99,7 +99,7 @@
         </object>
         <object id="dev-ps-1-1" label="ps-1" kind="device" role="server" location="loc-example-university-1" icon="server">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="716" y="620" width="64" height="64" as="geometry" />
+            <mxGeometry x="710" y="620" width="76" height="76" as="geometry" />
           </mxCell>
         </object>
         <object id="loc-data-transfer-nodes-1" label="Data Transfer Nodes" kind="location" site="Data Transfer Nodes" shape="group" parent_location="loc-example-university-1">
@@ -107,22 +107,22 @@
             <mxGeometry x="418" y="418" width="477" height="156" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-1-1" label="dtn-1" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-1-1" label="dtn-1" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="429" y="446" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-2-1" label="dtn-2" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-2-1" label="dtn-2" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="507" y="446" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-3-1" label="dtn-3" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-3-1" label="dtn-3" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="585" y="446" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-4-1" label="dtn-4" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-4-1" label="dtn-4" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="663" y="446" width="64" height="64" as="geometry" />
           </mxCell>
@@ -202,7 +202,7 @@
               <Array as="points">
                 <mxPoint x="709" y="402" />
                 <mxPoint x="911" y="402" />
-                <mxPoint x="911" y="652" />
+                <mxPoint x="911" y="658" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -230,12 +230,12 @@
             <mxGeometry x="40" y="900" width="300" height="120" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-5-1" label="dtn-5" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-5-1" label="dtn-5" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="741" y="446" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-dtn-6-1" label="dtn-6" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server">
+        <object id="dev-dtn-6-1" label="dtn-6" kind="device" role="dtn" location="loc-data-transfer-nodes-1" icon="server" tags="Globus endpoint">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="819" y="446" width="64" height="64" as="geometry" />
           </mxCell>
@@ -277,6 +277,42 @@
         </object>
         <mxCell id="lbl-link-12-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-12">
           <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="badge-dtn-1-globus-endpoint-1" label="" kind="badge" on="dev-dtn-1-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-dtn-2-globus-endpoint-1" label="" kind="badge" on="dev-dtn-2-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-2-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-dtn-3-globus-endpoint-1" label="" kind="badge" on="dev-dtn-3-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-3-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-dtn-4-globus-endpoint-1" label="" kind="badge" on="dev-dtn-4-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-4-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-dtn-5-globus-endpoint-1" label="" kind="badge" on="dev-dtn-5-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-5-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-dtn-6-globus-endpoint-1" label="" kind="badge" on="dev-dtn-6-1" tag="Globus endpoint" tooltip="Globus endpoint">
+          <mxCell style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-dtn-6-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="legend-tag-globus-endpoint" value="" style="rounded=0;html=1;fillColor=#16a34a;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1226" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-tagt-globus-endpoint" value="Globus endpoint" style="text;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="76" y="1222" width="260" height="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
