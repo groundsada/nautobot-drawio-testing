@@ -656,7 +656,7 @@ RESERVED_ATTRS = {"id", "kind", "label", "source", "target", "location", "style"
                   "from", "to", "in", "name", "parent", "near",
                   # set through their own ops, each validating its value
                   "parent_location", "shape", "tags", "tag", "prefixes", "line",
-                  "title", "highlight", "weight", "tooltip", "columns", "look"}
+                  "title", "highlight", "weight", "tooltip", "columns", "look", "pinned"}
 # attributes with a checked shape: a typo here would reach Nautobot as a
 # wrong VLAN or address rather than fail
 def _check_vlans(v):
@@ -1266,9 +1266,11 @@ class Edit:
                 continue
             ga, gb = self.geo(a), self.geo(b)
             if (a in panels) != (b in panels):
-                # a text panel moves off a block, never the block off the text
-                mover = a if a in panels else b
-                still = b if mover is a else a
+                # a text panel moves off a block, never the block off the
+                # text -- unless the operator put the panel there ("a column
+                # at the top left"): then the block makes room
+                panel, block = (a, b) if a in panels else (b, a)
+                mover, still = (block, panel) if panel.get("pinned") else (panel, block)
                 gm, gs = self.geo(mover), self.geo(still)
                 if ox < oy:
                     self.shift_block(mover, ox if gm[0] >= gs[0] else -ox, 0)
@@ -2420,10 +2422,16 @@ class Edit:
             self.log.append("untagged %s %s" % (d.get("label"), name))
         self.prune_legend()
 
-    def place_panel(self, o, e):
-        """A text panel goes where asked, else under everything at the left."""
+    def place_panel(self, o, e, under=None):
+        """A text panel goes where asked (and stays: blocks make room), else
+        under `under` (the block it is about), else in a row under everything."""
         if any(e.get(k) not in (None, "") for k in ("below", "above", "right_of", "left_of", "x", "y")):
+            o.set("pinned", "1")
             return self.place(o, e)
+        if under is not None:
+            _, _, x, y, w, h = self.geo(under)
+            self.shift(o, x + w - self.geo(o)[4] - self.geo(o)[2], y + h + 40 - self.geo(o)[3])
+            return True
         # panels without a place form a row under the blocks, left to right
         tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
         y = max((g[3] + g[5] for g in tops), default=110) + 40
@@ -2479,7 +2487,14 @@ class Edit:
         h = 30 + 18 * (len(nets) + bool(v4) + bool(v6))
         ET.SubElement(c, "mxGeometry", {"x": "0", "y": "0", "width": str(int(w)),
                                         "height": str(int(h)), "as": "geometry"})
-        self.place_panel(o, e)
+        # under the block that announces them: the top-level block holding
+        # the first joined line's near end (the site, not the provider)
+        under = None
+        if links:
+            end = self.get(links[0].get("source") or "") or links[0]
+            top = _ancestors(self.root, end.get("location") or end.get("id"))
+            under = self.get(top[-1]) if top else None
+        self.place_panel(o, e, under)
         for t in links:
             a = ET.SubElement(self.holder, "object", {
                 "id": self.fresh("callout"), "label": "", "kind": "annotation",

@@ -1227,6 +1227,34 @@ def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     assert "deleted logo cisco on tor-1" in r.stdout, r.stdout
 
 
+def test_placed_panel_keeps_its_spot_and_callout_sits_under_its_site():
+    """'A text column at the top left' was pushed under the ESnet cloud
+    because panels always gave way. A placed panel stays and the block moves;
+    a prefix callout goes under the site that announces it."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_note", "look": "text", "title": "Facility", "items": ["a", "b"],
+         "width": 260, "x": 40, "y": 110}] + CLOUD + [
+        {"op": "add_link", "from": "border-1", "to": "bost-cr6", "capacity": "100G"},
+        {"op": "add_prefixes", "prefixes": ["18.12.0.0/20"], "from": ["link-1"]}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    note = next(o for o in _objs(out, "note"))
+    g = note.find("mxCell/mxGeometry")
+    assert (float(g.get("x")), float(g.get("y"))) == (40, 110), "placed panel was moved"
+    assert llm_edit.overlaps(out) == set(), llm_edit.overlaps(out)
+    px, py, pw, ph = _geo_id(out, "prefixes-1")
+    mx, my, mw, mh = _geo(out, "MIT")
+    assert py >= my + mh and px >= mx - 1, "callout not under the announcing site"
+
+
+def _geo_id(path, oid):
+    import xml.etree.ElementTree as ET
+    o = next(o for o in ET.parse(path).getroot().iter("object") if o.get("id") == oid)
+    g = o.find("mxCell/mxGeometry")
+    return tuple(float(g.get(k)) for k in ("x", "y", "width", "height"))
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
