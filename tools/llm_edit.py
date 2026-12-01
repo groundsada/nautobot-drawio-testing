@@ -2491,7 +2491,8 @@ class Edit:
         # the first joined line's near end (the site, not the provider)
         under = None
         if links:
-            end = self.get(links[0].get("source") or "") or links[0]
+            end = self.get(links[0].get("source") or "")
+            end = links[0] if end is None else end
             top = _ancestors(self.root, end.get("location") or end.get("id"))
             under = self.get(top[-1]) if top else None
         self.place_panel(o, e, under)
