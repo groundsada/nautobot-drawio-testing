@@ -149,12 +149,16 @@ Look
       "stroke", "font", "dashed":true, "bold":true. Colours: a name (red,
       orange, amber, yellow, lime, green, teal, cyan, sky, blue, navy, indigo,
       purple, magenta, pink, rose, brown, black, white, gray, lightgray,
-      darkgray, gold, silver) or #rrggbb.
+      darkgray, gold, silver, slate) or a light tint for fills (lightslate,
+      lightblue, lightgreen, lightyellow, lightorange, lightred, lightpurple,
+      lightteal), or #rrggbb.
       "props":{"fontSize":14,"strokeWidth":3,"opacity":60,"rounded":1,
                "shadow":1,"gradientColor":"blue","arcSize":20}
       "reset":true goes back to the default look.
   {"op":"add_logo","logo":"cisco","on":"cisco8122_s0"}
-      on a device or block (or omit "on" for the page). Vendor logos are in
+      ONLY when the operator names a vendor or organisation; never a device
+      type ("router" is a shape, not a logo). On a device or block (or omit
+      "on" for the page). Vendor logos are in
       the inventory's "Logo files available"; any other name draws a text
       badge with that name. Optional "position": inside-left, inside-right,
       top-left, top-right, bottom-left, bottom-right, center, above, below,

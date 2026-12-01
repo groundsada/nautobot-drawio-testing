@@ -141,6 +141,11 @@ COLOURS = {
     "rose": "#e11d48", "brown": "#92400e", "black": "#111827", "white": "#ffffff",
     "gray": "#64748b", "grey": "#64748b", "lightgray": "#e2e8f0", "lightgrey": "#e2e8f0",
     "darkgray": "#334155", "darkgrey": "#334155", "gold": "#ca8a04", "silver": "#cbd5e1",
+    # light tints for block fills: "light slate" came out as dark gray on
+    # the MIT box because only the strong colours existed
+    "slate": "#64748b", "lightslate": "#e2e8f0", "lightblue": "#dbeafe",
+    "lightgreen": "#dcfce7", "lightyellow": "#fef9c3", "lightorange": "#ffedd5",
+    "lightred": "#fee2e2", "lightpurple": "#f3e8ff", "lightteal": "#ccfbf1",
     "none": "none",
 }
 # device icons: drawio's built-in network stencils, each checked to render in
@@ -1491,7 +1496,14 @@ class Edit:
                                         "height": str(DEV_H), "as": "geometry"})
         self.log.append("added %s %s in %s" % (role, name, loc.get("label")))
         # one op can also give the new device its look, size, ports and logo
-        if e.get("shape"):
+        shape = str(e.get("shape") or "").lower().replace(" ", "_")
+        if shape and shape not in SHAPES:
+            # the look is cosmetic, the device is a fact: an unknown shape
+            # ('controller') used to cost the whole device. Draw it as a box
+            # and say so.
+            self.log.append("! %s: no shape %r, drawn as a box (shapes: %s)"
+                            % (name, e["shape"], ", ".join(sorted(s for s in SHAPES if s != "box"))))
+        elif shape:
             self.op_set_shape({"target": o.get("id"), "shape": e["shape"]})
         if e.get("scale") or e.get("width") or e.get("height"):
             self.op_resize({"target": o.get("id"), "scale": e.get("scale"),
@@ -2161,6 +2173,12 @@ class Edit:
         name = e.get("logo") or e.get("name") or e.get("vendor")
         if not SAFE_NAME.match(str(name or "")):
             self.errors.append("bad logo name %r" % name)
+            return
+        if _slug(name) in SHAPES or _slug(name) in TIER:
+            # NOTE: the model put "router"/"switch" text badges on every
+            # device of the MIT drawing; a logo is a vendor's mark only
+            self.errors.append("%r is a device type, not a vendor logo: use \"shape\" "
+                               "(or leave it out)" % name)
             return
         try:
             uri, aspect, src = _logo_image(name, e.get("url"))
