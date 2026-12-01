@@ -1287,6 +1287,18 @@ def test_vrf_is_assigned_to_the_device_before_its_interface():
         "Nautobot 3 refuses an interface VRF the device does not have"
 
 
+def test_each_sync_uses_its_own_files_in_the_pod():
+    """Two syncs shared /tmp/_sync_payload.json in the pod; a validation run
+    overwrote a /draw run's payload and the /draw run pruned the wrong
+    drawing. And PR validation must never write."""
+    import inspect
+    src = inspect.getsource(sync_nautobot.apply_remote)
+    assert "uuid" in src and "/tmp/_sync_payload.json" not in src
+    assert 'os.environ["SYNC_PAYLOAD"]' in sync_nautobot.REMOTE_TEMPLATE
+    wf = (HERE.parent / ".github" / "workflows" / "validate.yml").read_text()
+    assert "--apply" not in wf, "PR validation writes to Nautobot"
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
