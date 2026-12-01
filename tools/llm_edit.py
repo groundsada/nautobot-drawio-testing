@@ -2422,15 +2422,17 @@ class Edit:
             self.log.append("untagged %s %s" % (d.get("label"), name))
         self.prune_legend()
 
-    def place_panel(self, o, e, under=None):
+    def place_panel(self, o, e, at_x=None):
         """A text panel goes where asked (and stays: blocks make room), else
-        under `under` (the block it is about), else in a row under everything."""
+        under everything: centred on `at_x` (what it points at), else in a
+        row from the left."""
         if any(e.get(k) not in (None, "") for k in ("below", "above", "right_of", "left_of", "x", "y")):
             o.set("pinned", "1")
             return self.place(o, e)
-        if under is not None:
-            _, _, x, y, w, h = self.geo(under)
-            self.shift(o, x + w - self.geo(o)[4] - self.geo(o)[2], y + h + 40 - self.geo(o)[3])
+        if at_x is not None:
+            tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
+            y = max((g[3] + g[5] for g in tops), default=110) + 40
+            self.shift(o, max(0, at_x - self.geo(o)[4] / 2) - self.geo(o)[2], y - self.geo(o)[3])
             return True
         # panels without a place form a row under the blocks, left to right
         tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
@@ -2487,15 +2489,17 @@ class Edit:
         h = 30 + 18 * (len(nets) + bool(v4) + bool(v6))
         ET.SubElement(c, "mxGeometry", {"x": "0", "y": "0", "width": str(int(w)),
                                         "height": str(int(h)), "as": "geometry"})
-        # under the block that announces them: the top-level block holding
-        # the first joined line's near end (the site, not the provider)
-        under = None
-        if links:
-            end = self.get(links[0].get("source") or "")
-            end = links[0] if end is None else end
-            top = _ancestors(self.root, end.get("location") or end.get("id"))
-            under = self.get(top[-1]) if top else None
-        self.place_panel(o, e, under)
+        # under the middle of what it points at: under the MIT box its
+        # dotted lines ran down through the whole site
+        xs = []
+        for t in links:
+            for k in (("source", "target") if t.get("source") else ()):
+                end = self.get(t.get(k))
+                if end is not None:
+                    xs.append(self.geo(end)[0])
+            if not t.get("source"):
+                xs.append(self.geo(t)[0])
+        self.place_panel(o, e, sum(xs) / len(xs) if xs else None)
         for t in links:
             a = ET.SubElement(self.holder, "object", {
                 "id": self.fresh("callout"), "label": "", "kind": "annotation",

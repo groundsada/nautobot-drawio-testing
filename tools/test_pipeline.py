@@ -1243,9 +1243,11 @@ def test_placed_panel_keeps_its_spot_and_callout_sits_under_its_site():
     g = note.find("mxCell/mxGeometry")
     assert (float(g.get("x")), float(g.get("y"))) == (40, 110), "placed panel was moved"
     assert llm_edit.overlaps(out) == set(), llm_edit.overlaps(out)
+    # under the line it explains: centred between the line's two ends
     px, py, pw, ph = _geo_id(out, "prefixes-1")
-    mx, my, mw, mh = _geo(out, "MIT")
-    assert py >= my + mh and px >= mx - 1, "callout not under the announcing site"
+    a, b = _geo(out, "border-1"), _geo(out, "bost-cr6")
+    mid = (a[0] + a[2] / 2 + b[0] + b[2] / 2) / 2
+    assert abs(px + pw / 2 - mid) < 2 and py > max(a[1], b[1]), "callout not under its line"
 
 
 def _geo_id(path, oid):
