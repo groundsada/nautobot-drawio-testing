@@ -31,6 +31,9 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
    rows requires `--allow-bulk-prune`. A demo sync once deleted 49 of 52 real
    circuits. A prune the gate refuses must not break the ones after it: a
    block still holding devices is reported and kept, not force-deleted.
+   From a PR, `/draw --prune <change>` is the operator saying yes for that
+   one comment: without it, removing a building committed the drawing and
+   left Nautobot behind with no way through.
 5. **A drawing only touches its own scope.** The scope is the drawing's
    `<diagram name>`; rows carry it in custom field `drawio_diagram` (cables:
    label prefix `mit-t2:`; circuits/prefixes/IPs: `diagram=<scope>` in the
@@ -111,7 +114,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 87 tests
+python3 tools/test_pipeline.py                                    # 88 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
