@@ -1637,6 +1637,21 @@ def test_an_empty_plan_reports_the_models_reasons():
     assert "the model gave no reason" in r.stderr, r.stderr
 
 
+
+def test_draw_can_allow_a_bulk_prune_and_the_flag_is_not_drawn():
+    """Removing a building deletes more than 10% of a drawing's rows: the
+    gate refused, the drawing was committed and Nautobot was left behind,
+    with no way through from a PR comment."""
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    sync = wf.split("write to Nautobot and read it back")[1].split("report back on the PR")[0]
+    assert '--allow-bulk-prune' in sync and '*"--prune"*' in sync, "no opt-in from a comment"
+    # both the write and the no-op check must use it, or the second run fails
+    assert sync.count("$PRUNE") == 2, sync
+    # and the flag is not passed to the model as something to draw
+    agent = wf.split("run the agent")[1].split("verify the edit")[0]
+    assert '--prune' in agent and 're.sub(r"(?:^|\\s)--prune' in agent
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
