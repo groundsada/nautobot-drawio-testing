@@ -136,6 +136,11 @@ def extract(path):
             if meta.get("provider"):
                 c["provider"] = meta["provider"]
                 c["_src"]["provider"] = "drawing"
+            # a circuit's own VLANs/VRF and a placeholder id were drawn in its
+            # label but never reached Nautobot
+            for k in ("vrf", "vlans", "cid_source"):
+                if meta.get(k) and meta.get("kind") == "circuit":
+                    c[k] = meta[k]
             if meta.get("vlans"):
                 c["subranges"].append({
                     "sub": meta.get("sub") or cid,
@@ -257,7 +262,8 @@ def extract(path):
             "untagged_edges": model["untagged_edges"]}
 
 
-IFACE_TYPE = {"10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
+IFACE_TYPE = {"1G": "1000base-t", "10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
+              "40G": "40gbase-x-qsfpp", "50G": "50gbase-x-sfp56", "200G": "200gbase-x-qsfp56",
               "100G": "100gbase-x-qsfp28", "400G": "400gbase-x-qsfpdd",
               "800G": "800gbase-x-osfp", "1.6T": "1600gbase-x-osfp"}
 # attributes that become Device fields; everything else lands in comments
@@ -670,6 +676,12 @@ def address(i, cidr):
         note("created")
     ip = IPAddress.objects.filter(host=str(net.ip), mask_length=net.network.prefixlen,
                                   parent__namespace=ns).first()
+    if ip is not None and not ours(ip.description):
+        # the same address in two drawings is two different facts; taking the
+        # existing row would move another scope's IP onto this interface
+        OUT.setdefault("notes", []).append(
+            "IP %s belongs to another drawing or was made by hand; left as is" % cidr)
+        return
     if ip is None:
         ip = IPAddress(address=str(net), namespace=ns, status=st, description=DMARK)
         ip.validated_save()
@@ -733,9 +745,13 @@ for box in PAYLOAD.get("prefixes") or []:
                 p = Prefix(prefix=pfx, namespace=ns, status=st, type="network", description=desc)
                 p.validated_save()
                 note("created")
-            elif MARK not in (p.description or ""):
-                # someone made this prefix by hand: leave it theirs
-                OUT.setdefault("notes", []).append("prefix %s exists and is not managed; left as is" % pfx)
+            elif not ours(p.description):
+                # someone else's row: a hand-made prefix, or another drawing's.
+                # Checking only MARK, cloudramp relabelled campus-dmz's
+                # 2001:db8:100::/48 as its own and left it in that drawing's VRF.
+                whose = "another drawing" if MARK in (p.description or "") else "not managed"
+                OUT.setdefault("notes", []).append(
+                    "prefix %s belongs to %s; left as is" % (pfx, whose))
                 continue
             elif p.description != desc and not DRY:
                 p.description = desc
@@ -771,6 +787,12 @@ for c in PAYLOAD["circuits"]:
         if c.get("subranges"):
             desc.append("vlans=" + ";".join(
                 "%s:%s" % (s["sub"], s["vlans"]) for s in c["subranges"]))
+        elif c.get("vlans"):
+            desc.append("vlans=" + c["vlans"].replace(" ", ""))
+        if c.get("vrf"):
+            desc.append("vrf=" + c["vrf"])
+        if c.get("cid_source") == "derived":
+            desc.append("cid=placeholder")
         # ownership marker: the pruner must never delete a row it did not
         # create. Without this, deleting a circuit from the drawing removed
         # hand-made Nautobot rows that merely shared the WCnn naming shape.

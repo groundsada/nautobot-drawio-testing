@@ -295,7 +295,10 @@ def read(path):
         model = diagram.find("mxGraphModel")
         if model is None:
             continue
-        for cell in model.iter("mxCell"):
+        # bare cells only: iter() also walked the mxCell inside every
+        # <object>, so "untagged edges: 35" counted the tagged links too
+        root = model.find("root")
+        for cell in (root.findall("mxCell") if root is not None else []):
             if cell.get("edge"):
                 out["untagged_edges"] += 1
             elif cell.get("vertex"):

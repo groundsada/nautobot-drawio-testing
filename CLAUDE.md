@@ -35,7 +35,10 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
    label prefix `mit-t2:`; circuits/prefixes/IPs: `diagram=<scope>` in the
    description). SC26 predates this: its rows are the unscoped ones. Every
    query that prunes must go through `mine()` / `ours()`. The first MIT sync
-   deleted 82 SC26 ports because the interface prune was global.
+   deleted 82 SC26 ports because the interface prune was global. A row that
+   exists but is another drawing's is LEFT ALONE and reported, never adopted:
+   a second drawing announcing `2001:db8:100::/48` relabelled the first
+   drawing's prefix as its own.
 
 ## How to add a new kind of thing (host, circuit, sub-range)
 
@@ -65,9 +68,19 @@ render and a Mermaid diagram built from Nautobot's read-back
   and reported as `! not applied`, the rest still lands. A plan where
   nothing applies writes nothing. Big requests run in stages (`"done":
   false`, up to 6), each planned against the drawing the last one left.
-- A new real overlap (device on device, block on block, panel on block) fails
-  the edit: `llm_edit.overlaps()`. The vendored lint's overlap count is
-  noise: it counts every device in its own block.
+- A new real overlap (device on device, block on block, panel on block, or
+  anything on the title or legend) fails the edit: `llm_edit.overlaps()`.
+  The vendored lint's overlap count is noise: it counts every device in its
+  own block.
+- Layout keeps a page shape: new top-level blocks fill a row `PAGE_W` wide
+  and then wrap, a block's own rows wrap too, the legend drops below all the
+  blocks at once, no line crosses the title band, and a new line's label
+  slides along it until it clears the other labels.
+- Capacity is any real speed in `SPEEDS` (1G, 40G, 200G, ...), drawn like
+  the tier below it. Refusing them made the model "correct" a 1G circuit to
+  10G and a 200G link to two 100G ones -- inventing the value it was told.
+- A circuit with no id given is named from its two ends and marked
+  `cid=placeholder` in Nautobot, instead of the model making an id up.
 - Blocks can be `box`/`rounded`/`cloud`/`group` and nest (`parent_location`;
   in Nautobot a child `Area` under its `Site`). `add_cluster` is a group
   block of N like devices in a grid. `tag` (badge / highlight) becomes a
@@ -94,7 +107,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 70 tests
+python3 tools/test_pipeline.py                                    # 84 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
