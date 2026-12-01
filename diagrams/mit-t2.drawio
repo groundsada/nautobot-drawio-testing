@@ -88,8 +88,8 @@
           </mxCell>
         </object>
         <object id="loc-mit-tier-2-computing-center-1" label="MIT Tier-2 Computing Center" kind="location" site="MIT Tier-2 Computing Center" address="HPRCF, Bates Laboratory, Middleton, MA">
-          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#708090;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
-            <mxGeometry x="747" y="110" width="350" height="840" as="geometry" />
+          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#e2e8f0;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="747" y="110" width="350" height="950" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-border-1-1" label="border-1" kind="device" role="border" location="loc-mit-tier-2-computing-center-1" icon="router">
@@ -97,19 +97,9 @@
             <mxGeometry x="914" y="162" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="logo-router-1" label="" kind="logo" logo="router" on="dev-border-1-1" position="top-left">
-          <mxCell style="shape=image;html=1;imageAspect=0;aspect=fixed;imageBackground=#ffffff;imageBorder=#e2e8f0;spacing=2;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2OCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDY4IDI4Ij48cmVjdCB3aWR0aD0iNjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjMWUzYThhIi8+PHRleHQgeD0iMzQiIHk9IjE5IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnJvdXRlcjwvdGV4dD48L3N2Zz4=;" vertex="1" parent="dev-border-1-1">
-            <mxGeometry x="-18" y="-7" width="53" height="22" as="geometry" />
-          </mxCell>
-        </object>
         <object id="dev-border-2-1" label="border-2" kind="device" role="border" location="loc-mit-tier-2-computing-center-1" icon="router">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="992" y="162" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="logo-router-2" label="" kind="logo" logo="router" on="dev-border-2-1" position="top-left">
-          <mxCell style="shape=image;html=1;imageAspect=0;aspect=fixed;imageBackground=#ffffff;imageBorder=#e2e8f0;spacing=2;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2OCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDY4IDI4Ij48cmVjdCB3aWR0aD0iNjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjMWUzYThhIi8+PHRleHQgeD0iMzQiIHk9IjE5IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnJvdXRlcjwvdGV4dD48L3N2Zz4=;" vertex="1" parent="dev-border-2-1">
-            <mxGeometry x="-18" y="-7" width="53" height="22" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-site-router-1" label="site-router" kind="device" role="router" location="loc-mit-tier-2-computing-center-1" icon="router">
@@ -117,19 +107,9 @@
             <mxGeometry x="953" y="272" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="logo-router-3" label="" kind="logo" logo="router" on="dev-site-router-1" position="top-left">
-          <mxCell style="shape=image;html=1;imageAspect=0;aspect=fixed;imageBackground=#ffffff;imageBorder=#e2e8f0;spacing=2;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2OCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDY4IDI4Ij48cmVjdCB3aWR0aD0iNjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjMWUzYThhIi8+PHRleHQgeD0iMzQiIHk9IjE5IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnJvdXRlcjwvdGV4dD48L3N2Zz4=;" vertex="1" parent="dev-site-router-1">
-            <mxGeometry x="-18" y="-7" width="53" height="22" as="geometry" />
-          </mxCell>
-        </object>
         <object id="dev-tor-1-1" label="tor-1" kind="device" role="switch" location="loc-mit-tier-2-computing-center-1" icon="switch">
           <mxCell style="shape=mxgraph.networks.switch;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#0f766e;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="953" y="382" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="logo-switch-1" label="" kind="logo" logo="switch" on="dev-tor-1-1" position="top-left">
-          <mxCell style="shape=image;html=1;imageAspect=0;aspect=fixed;imageBackground=#ffffff;imageBorder=#e2e8f0;spacing=2;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2OCIgaGVpZ2h0PSIyOCIgdmlld0JveD0iMCAwIDY4IDI4Ij48cmVjdCB3aWR0aD0iNjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjNTgxYzg3Ii8+PHRleHQgeD0iMzQiIHk9IjE5IiBmb250LWZhbWlseT0iSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnN3aXRjaDwvdGV4dD48L3N2Zz4=;" vertex="1" parent="dev-tor-1-1">
-            <mxGeometry x="-18" y="-7" width="53" height="22" as="geometry" />
           </mxCell>
         </object>
         <object id="loc-xrootd-data-movers-1" label="XRootD data movers" kind="location" site="XRootD data movers" shape="group" parent_location="loc-mit-tier-2-computing-center-1" columns="4">
@@ -220,6 +200,11 @@
         <object id="dev-ceph-8-1" label="ceph-8" kind="device" role="storage" location="loc-ceph-or-hdfs-production-storage-1" icon="storage">
           <mxCell style="shape=mxgraph.networks.storage;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1007" y="846" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-siterm-fe-1" label="siterm-fe" kind="device" role="controller" location="loc-mit-tier-2-computing-center-1" icon="server">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="953" y="968" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
       </root>
