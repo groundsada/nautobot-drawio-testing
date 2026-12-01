@@ -3272,7 +3272,15 @@ def main(argv=None):
         print("agent declined: %s" % plan["error"], file=sys.stderr)
         return 1
     if not plan.get("edits"):
+        # the model's own reasons, not a bare "no edits": the PR reply said
+        # only "agent produced no edits" and the operator learned nothing
+        why = [str(x) for x in (plan.get("skipped") or [])] or \
+            ([plan["summary"]] if plan.get("summary") else [])
         print("agent produced no edits", file=sys.stderr)
+        for line in why:
+            print("  ! not done: %s" % line[:200], file=sys.stderr)
+        if not why:
+            print("  (the model gave no reason)", file=sys.stderr)
         return 1
 
     if not a.out:
