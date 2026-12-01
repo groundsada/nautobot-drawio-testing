@@ -6,6 +6,8 @@ name: agent edit
 #   /draw rename hpc-sw-1 to hpc-n9k-1 and move star-cr6 to the Ciena booth
 #   /draw [mit-t2] add an ESnet cloud with bost-cr6 ...   (a named drawing;
 #                  created blank if it does not exist yet)
+#   /draw --prune remove Building C          (this edit may delete more than
+#                 10% of the drawing's Nautobot rows: the operator says yes)
 #
 # Which drawing: the [name] prefix if given; else the one drawing this PR
 # changes; else diagrams/sc26.drawio. Each drawing syncs to its own scope in
@@ -168,7 +170,8 @@ jobs:
           if not m:
               print("no /draw line in the comment; nothing to do")
               sys.exit(0)
-          instruction = m.group(1).strip()
+          # --prune is for the sync step, not something to draw
+          instruction = re.sub(r"(?:^|\s)--prune\b", " ", m.group(1)).strip()
           # "/draw undo" puts the drawing back as it was before the last
           # agent commit on this branch: no model, and a normal new commit
           if re.fullmatch(r"(?i)(undo|revert)( last( change| edit)?)?\.?", instruction):
@@ -279,15 +282,23 @@ jobs:
         env:
           KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
           DIAGRAM: ${{ steps.pick.outputs.diagram }}
+          INSTRUCTION: ${{ github.event.comment.body }}
         run: |
           umask 077
           mkdir -p ~/.kube
           printf '%s' "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
           python3 tools/tag_drawio.py tag "$DIAGRAM" -o /tmp/tagged.drawio
-          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply \
+          # Removing a building or a PoP deletes more than 10% of the
+          # drawing's rows, and the gate refused: the drawing was committed
+          # and Nautobot was left behind, with no way through from a comment.
+          # "/draw --prune ..." is the operator saying yes, per comment.
+          PRUNE=""
+          case "$INSTRUCTION" in *"--prune"*) PRUNE="--allow-bulk-prune";
+            echo "::notice::--prune given: a bulk prune is allowed for this run";; esac
+          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply $PRUNE \
             --result /tmp/result.json
           # second run must change nothing: proves the write converged
-          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply --expect-noop
+          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply $PRUNE --expect-noop
           python3 tools/nautobot_view.py /tmp/result.json > /tmp/nautobot.md
 
       - name: report back on the PR
