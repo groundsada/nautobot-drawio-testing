@@ -463,7 +463,22 @@ for L in PAYLOAD.get("locations") or []:
         created = obj is None
         if created:
             obj = Location(status=st)
-        save(obj, created, {"name": L["name"], "parent": parent,
+        name = L["name"]
+        if parent is None:
+            # Nautobot requires root-level location names to be unique across
+            # the whole database, so a second drawing with its own "Internet2"
+            # cloud failed to sync and everything inside it cascaded. Each
+            # drawing keeps its own name on the page; the row is suffixed.
+            # Checked on every sync, not just the first: keyed by drawio_id,
+            # the second sync would have renamed the row back and failed again.
+            clash = Location.objects.filter(name=name, parent=None).exclude(
+                pk=obj.pk).first() if not created else Location.objects.filter(
+                name=name, parent=None).first()
+            if clash is not None:
+                name = "%s (%s)" % (L["name"], SCOPE)
+                OUT.setdefault("notes", []).append(
+                    "location %r is taken by another drawing; stored as %r" % (L["name"], name))
+        save(obj, created, {"name": name, "parent": parent,
                             "location_type": area_t if parent is not None else site_t,
                             "physical_address": L.get("address") or "",
                             "description": (L.get("description") or "")[:200],
@@ -1084,11 +1099,20 @@ if not DRY and not OUT["errors"]:
         stale_l = [L for L in owned_l if L._custom_field_data.get("drawio_id") not in locmap]
         for L in sorted(guarded("locations", stale_l, len(owned_l)),
                         key=lambda L: -len(L.ancestors()) if hasattr(L, "ancestors") else 0):
+            # a location still holding devices is not an error: the device
+            # prune may have been refused by the bulk gate, and a raw
+            # "protected foreign keys" traceback failed the whole run
+            left = Device.objects.filter(location=L).count()
+            if left:
+                OUT.setdefault("notes", []).append(
+                    "block %s still holds %d device(s); not removed" % (L.name, left))
+                continue
             try:
                 L.delete()
                 pruned["locations"] += 1
             except Exception as e:
-                OUT["errors"].append("could not remove location %s: %s" % (L.name, str(e)[:120]))
+                OUT.setdefault("notes", []).append(
+                    "could not remove block %s: %s" % (L.name, str(e)[:120]))
     for ip in IPAddress.objects.filter(description__contains=MARK):
         if ours(ip.description) and "%s/%d" % (ip.host, ip.mask_length) not in want_ips:
             ip.delete()
