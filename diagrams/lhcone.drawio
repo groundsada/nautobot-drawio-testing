@@ -97,11 +97,6 @@
             <mxGeometry x="938" y="340" width="353" height="330" as="geometry" />
           </mxCell>
         </object>
-        <object id="loc-nebraska-tier-2-1" label="Nebraska Tier-2" kind="location" site="Nebraska Tier-2">
-          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
-            <mxGeometry x="1315" y="340" width="497" height="330" as="geometry" />
-          </mxCell>
-        </object>
         <object id="dev-cern-br1-1" label="cern-br1" kind="device" role="border" location="loc-cern-1" icon="router">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="625" y="162" width="64" height="64" as="geometry" />
@@ -130,11 +125,6 @@
         <object id="dev-mit-br1-1" label="mit-br1" kind="device" role="border" location="loc-mit-tier-2-1" icon="router" tags="SENSE">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1146" y="392" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-unl-br1-1" label="unl-br1" kind="device" role="border" location="loc-nebraska-tier-2-1" icon="router" tags="SENSE">
-          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="1620" y="392" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
         <object id="circ-cern-br1-lhcone-cloud-1" label="" kind="circuit" capacity="400G" source="dev-cern-br1-1" target="loc-lhcone-cloud-1" vrf="LHCONE" cid_source="derived" circuit="cern-br1-LHCONE-Cloud" circuits="cern-br1-LHCONE-Cloud">
@@ -203,19 +193,6 @@
           </mxCell>
         </object>
         <mxCell id="lbl-circ-mit-br1-lhcone-cloud-1-1" value="mit-br1-LHCONE-Cloud · 100G · VRF LHCONE" style="edgeLabel;html=1;fontSize=12;fontStyle=1;fontColor=#0f172a;labelBackgroundColor=#ffffff;labelBorderColor=#111827;spacingLeft=6;spacingRight=6;" vertex="1" parent="circ-mit-br1-lhcone-cloud-1">
-          <mxGeometry x="-0.55" relative="1" as="geometry" />
-        </mxCell>
-        <object id="circ-unl-br1-lhcone-cloud-1" label="" kind="circuit" capacity="100G" source="dev-unl-br1-1" target="loc-lhcone-cloud-1" vrf="LHCONE" cid_source="derived" circuit="unl-br1-LHCONE-Cloud" circuits="unl-br1-LHCONE-Cloud">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-unl-br1-1" target="loc-lhcone-cloud-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1652" y="324" />
-                <mxPoint x="200" y="324" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-circ-unl-br1-lhcone-cloud-1-1" value="unl-br1-LHCONE-Cloud · 100G · VRF LHCONE" style="edgeLabel;html=1;fontSize=12;fontStyle=1;fontColor=#0f172a;labelBackgroundColor=#ffffff;labelBorderColor=#111827;spacingLeft=6;spacingRight=6;" vertex="1" parent="circ-unl-br1-lhcone-cloud-1">
           <mxGeometry x="-0.55" relative="1" as="geometry" />
         </mxCell>
         <object id="loc-caltech-dtn-cluster-1" label="Caltech DTN Cluster" kind="location" site="Caltech DTN Cluster" shape="group" parent_location="loc-caltech-tier-2-1">
@@ -291,31 +268,6 @@
         <object id="dev-mit-dtn-4-1" label="mit-dtn-4" kind="device" role="dtn" location="loc-mit-dtn-cluster-1" icon="server">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1200" y="548" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="loc-nebraska-dtn-cluster-1" label="Nebraska DTN Cluster" kind="location" site="Nebraska DTN Cluster" shape="group" parent_location="loc-nebraska-tier-2-1">
-          <mxCell style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1;dashed=1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;" vertex="1" parent="1">
-            <mxGeometry x="1331" y="520" width="465" height="122" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-nebraska-dtn-1-1" label="nebraska-dtn-1" kind="device" role="dtn" location="loc-nebraska-dtn-cluster-1" icon="server">
-          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="1359" y="548" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-nebraska-dtn-2-1" label="nebraska-dtn-2" kind="device" role="dtn" location="loc-nebraska-dtn-cluster-1" icon="server">
-          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="1474" y="548" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-nebraska-dtn-3-1" label="nebraska-dtn-3" kind="device" role="dtn" location="loc-nebraska-dtn-cluster-1" icon="server">
-          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="1589" y="548" width="64" height="64" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-nebraska-dtn-4-1" label="nebraska-dtn-4" kind="device" role="dtn" location="loc-nebraska-dtn-cluster-1" icon="server">
-          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
-            <mxGeometry x="1703" y="548" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
         <object id="link-1" label="" kind="link" capacity="100G" source="dev-caltech-br1-1" target="dev-caltech-dtn-1-1" count="1">
@@ -450,50 +402,6 @@
         <mxCell id="lbl-link-12-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-12">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
-        <object id="link-13" label="" kind="link" capacity="100G" source="dev-unl-br1-1" target="dev-nebraska-dtn-1-1" count="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="dev-unl-br1-1" target="dev-nebraska-dtn-1-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1391" y="424" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-13-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-13">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-14" label="" kind="link" capacity="100G" source="dev-unl-br1-1" target="dev-nebraska-dtn-2-1" count="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="dev-unl-br1-1" target="dev-nebraska-dtn-2-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1506" y="424" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-14-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-14">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-15" label="" kind="link" capacity="100G" source="dev-unl-br1-1" target="dev-nebraska-dtn-3-1" count="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.95;entryY=0;" edge="1" parent="1" source="dev-unl-br1-1" target="dev-nebraska-dtn-3-1">
-            <mxGeometry relative="1" as="geometry" />
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-15-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-15">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-16" label="" kind="link" capacity="100G" source="dev-unl-br1-1" target="dev-nebraska-dtn-4-1" count="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="dev-unl-br1-1" target="dev-nebraska-dtn-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1735" y="424" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-16-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-16">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
         <object id="badge-caltech-br1-sense-1" label="" kind="badge" on="dev-caltech-br1-1" tag="SENSE" tooltip="SENSE">
           <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-caltech-br1-1">
             <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
@@ -506,11 +414,6 @@
         </object>
         <object id="badge-mit-br1-sense-1" label="" kind="badge" on="dev-mit-br1-1" tag="SENSE" tooltip="SENSE">
           <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-mit-br1-1">
-            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="badge-unl-br1-sense-1" label="" kind="badge" on="dev-unl-br1-1" tag="SENSE" tooltip="SENSE">
-          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-unl-br1-1">
             <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
           </mxCell>
         </object>
