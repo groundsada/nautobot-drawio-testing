@@ -160,8 +160,8 @@
         <mxCell id="lbl-link-3-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-3">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
-        <object id="link-4" label="" kind="link" capacity="100G" source="dev-lax-agg1-1" target="dev-ucsd-br1-1" count="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dev-lax-agg1-1" target="dev-ucsd-br1-1">
+        <object id="link-4" label="" kind="link" capacity="400G" source="dev-lax-agg1-1" target="dev-ucsd-br1-1" count="1" vlans="3000-3010" vrf="RESEARCH">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="dev-lax-agg1-1" target="dev-ucsd-br1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1329" y="677" />
@@ -170,7 +170,7 @@
             </mxGeometry>
           </mxCell>
         </object>
-        <mxCell id="lbl-link-4-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-4">
+        <mxCell id="lbl-link-4-1" value="400G · VLAN 3000-3010 · VRF RESEARCH" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-4">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
         <object id="link-5" label="" kind="link" capacity="100G" source="dev-lax-agg1-1" target="dev-sdsc-br1-1" count="1">
