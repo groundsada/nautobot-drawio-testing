@@ -3310,7 +3310,9 @@ def main(argv=None):
             print("  ! not done: %s" % line[:200], file=sys.stderr)
         if not why:
             print("  (the model gave no reason)", file=sys.stderr)
-        return 1
+        # 3, not 1: "there is no database server" and "that circuit already
+        # exists" are correct answers, and a red failed run said otherwise
+        return 3 if why else 1
 
     if not a.out:
         for e in plan["edits"]:
