@@ -1615,6 +1615,28 @@ def test_circuit_into_its_own_block_is_refused_and_big_rows_wrap():
     assert _geo(out, "LHCONE")[2] <= llm_edit.PAGE_W, _geo(out, "LHCONE")
 
 
+
+def test_an_empty_plan_reports_the_models_reasons():
+    """The PR reply said only "agent produced no edits" and the operator
+    learned nothing about why."""
+    import json
+    d, src = _empty("misc")
+    out, pf = os.path.join(d, "o.drawio"), os.path.join(d, "p.json")
+    pathlib.Path(pf).write_text(json.dumps({"edits": [], "summary": "nothing to do",
+                                            "skipped": ["there is no database server"]}))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out],
+                       capture_output=True, text=True)
+    assert r.returncode == 1
+    assert "there is no database server" in r.stderr, r.stderr
+    # and a plan with no reason at all says so rather than going quiet
+    pathlib.Path(pf).write_text(json.dumps({"edits": []}))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out],
+                       capture_output=True, text=True)
+    assert "the model gave no reason" in r.stderr, r.stderr
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
