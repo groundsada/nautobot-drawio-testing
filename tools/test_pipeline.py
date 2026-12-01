@@ -1630,7 +1630,9 @@ def test_an_empty_plan_reports_the_models_reasons():
     r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
                         "--instruction", "x", "--plan", pf, "-o", out],
                        capture_output=True, text=True)
-    assert r.returncode == 1
+    # 3, not 1: a reasoned "nothing to do" is an answer, and a red failed
+    # run in CI said the pipeline had broken
+    assert r.returncode == 3, (r.returncode, r.stderr[-200:])
     assert "there is no database server" in r.stderr, r.stderr
     # and a plan with no reason at all says so rather than going quiet
     pathlib.Path(pf).write_text(json.dumps({"edits": []}))
@@ -1638,6 +1640,11 @@ def test_an_empty_plan_reports_the_models_reasons():
                         "--instruction", "x", "--plan", pf, "-o", out],
                        capture_output=True, text=True)
     assert "the model gave no reason" in r.stderr, r.stderr
+    assert r.returncode == 1, "a plan with no reason is still a failure"
+    # and the workflow turns 3 into a green run with its own reply
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    assert "if r.returncode == 3:" in wf and "/tmp/nothing-to-do" in wf
+    assert "### Nothing to do" in wf
 
 
 

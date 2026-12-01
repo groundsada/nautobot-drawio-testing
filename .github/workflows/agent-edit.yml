@@ -204,6 +204,12 @@ jobs:
           print(r.stderr, file=sys.stderr)
           # the change log and any refusal go into the PR reply
           open("/tmp/edit.log", "w").write(r.stdout + r.stderr)
+          # 3 = nothing to do, and the model said why ("there is no database
+          # server"). That is an answer, not a failure: the run stays green
+          # and the reply says so.
+          if r.returncode == 3:
+              open("/tmp/nothing-to-do", "w").write("1")
+              sys.exit(0)
           sys.exit(r.returncode)
           PY
 
@@ -342,7 +348,10 @@ jobs:
               : process.env.NAUTOBOT === 'failure'
                 ? `#### Nautobot\n\n:x: The drawing was committed but the Nautobot write failed. See the [workflow run](${run}); comment \`/apply\` to retry.`
                 : `#### Nautobot\n\nNot written (sync is not enabled for this repo).`;
-            const body = ok && !process.env.SHA
+            const nothing = fs.existsSync('/tmp/nothing-to-do');
+            const body = nothing
+              ? `### Nothing to do\n\nThe request needs no change to the drawing:\n\n\`\`\`\n${log || read('/tmp/edit.log', 2000)}\n\`\`\``
+              : ok && !process.env.SHA
               ? `### No change\n\nThe plan applied but left the drawing identical, so nothing was committed or written.\n\n\`\`\`\n${log}\n\`\`\``
               : ok
               ? [`### Drawing and Nautobot updated (\`${process.env.NAME}\`)` +
