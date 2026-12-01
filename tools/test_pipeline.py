@@ -1152,6 +1152,12 @@ def test_resize_lines_and_whole_blocks():
     link = _objs(out, "link")[0]
     assert "strokeWidth=4;" in link.find("mxCell").get("style"), "line not thicker"
     assert _geo(out, "tor-1")[2] >= 104 * 1.5 - 1, "contents did not grow with the block"
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(out, out2, [{"op": "add_cluster", "name": "pool", "in": "MIT", "count": 2,
+                           "prefix": "st-", "role": "storage", "shape": "storage"},
+                          {"op": "resize", "target": "pool", "scale": 1.5}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _geo(out2, "st-1")[2] >= 64 * 1.5 - 1, "a group grew without its devices"
 
 
 def test_overlap_check_is_exact():

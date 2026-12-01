@@ -1893,7 +1893,13 @@ class Edit:
             if o.get("kind") not in ("device", "location", "note", "logo", "prefixes"):
                 self.errors.append("%s cannot be resized" % o.get("kind"))
                 continue
-            if o.get("kind") == "location" and e.get("contents") and e.get("scale"):
+            # a group is only a frame round its devices: "make the storage
+            # group bigger" grew the dashed box and left the cylinders as
+            # they were. A group's contents scale with it unless told not to.
+            contents = e.get("contents")
+            if contents is None:
+                contents = o.get("shape") in ("group", "dashed")
+            if o.get("kind") == "location" and contents and e.get("scale"):
                 # "make the whole MIT box bigger": its devices grow with it
                 s = self.number(e["scale"], 0.2, 8, "scale")
                 if s is None:
