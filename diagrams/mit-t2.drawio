@@ -12,7 +12,7 @@
           <mxGeometry x="40" y="62" width="760" height="26" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;" vertex="1" parent="1" id="legend" value="Capacity">
-          <mxGeometry x="40" y="900" width="320" height="170" as="geometry" />
+          <mxGeometry x="40" y="900" width="320" height="194" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#64748b;strokeColor=none;" vertex="1" parent="1" id="legend-0" value="">
           <mxGeometry x="56" y="951.0" width="56" height="2" as="geometry" />
@@ -107,8 +107,8 @@
             <mxGeometry x="953" y="272" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-tor-1-1" label="tor-1" kind="device" role="switch" location="loc-mit-tier-2-computing-center-1" icon="switch">
-          <mxCell style="shape=mxgraph.networks.switch;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#0f766e;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+        <object id="dev-tor-1-1" label="tor-1" kind="device" role="switch" location="loc-mit-tier-2-computing-center-1" icon="switch" tags="SENSE controlled" highlight="SENSE controlled">
+          <mxCell style="shape=mxgraph.networks.switch;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#16a34a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="953" y="382" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
@@ -117,42 +117,42 @@
             <mxGeometry x="763" y="492" width="318" height="192" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-1-1" label="xrootd-1" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-1-1" label="xrootd-1" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="773" y="520" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-2-1" label="xrootd-2" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-2-1" label="xrootd-2" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="851" y="520" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-3-1" label="xrootd-3" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-3-1" label="xrootd-3" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="929" y="520" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-4-1" label="xrootd-4" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-4-1" label="xrootd-4" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1007" y="520" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-5-1" label="xrootd-5" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-5-1" label="xrootd-5" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="773" y="608" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-6-1" label="xrootd-6" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-6-1" label="xrootd-6" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="851" y="608" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-7-1" label="xrootd-7" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-7-1" label="xrootd-7" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="929" y="608" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-xrootd-8-1" label="xrootd-8" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server">
+        <object id="dev-xrootd-8-1" label="xrootd-8" kind="device" role="server" location="loc-xrootd-data-movers-1" icon="server" tags="SENSE SiteRM Agent">
           <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1007" y="608" width="64" height="64" as="geometry" />
           </mxCell>
@@ -202,8 +202,8 @@
             <mxGeometry x="1007" y="846" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-siterm-fe-1" label="siterm-fe" kind="device" role="controller" location="loc-mit-tier-2-computing-center-1" icon="server">
-          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#475569;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+        <object id="dev-siterm-fe-1" label="siterm-fe" kind="device" role="controller" location="loc-mit-tier-2-computing-center-1" icon="server" tags="SiteRM Front End" highlight="SiteRM Front End">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#2563eb;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="953" y="968" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
@@ -375,6 +375,67 @@
         <mxCell id="lbl-link-14-1" value="10G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-14">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
+        <object id="badge-xrootd-1-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-1-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-2-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-2-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-2-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-3-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-3-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-3-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-4-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-4-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-4-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-5-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-5-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-5-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-6-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-6-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-6-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-7-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-7-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-7-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-xrootd-8-sense-siterm-agent-1" label="" kind="badge" on="dev-xrootd-8-1" tag="SENSE SiteRM Agent" tooltip="SENSE SiteRM Agent">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-xrootd-8-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="legend-tag-sense-siterm-agent" value="" style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1066" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-tagt-sense-siterm-agent" value="SENSE SiteRM Agent" style="text;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="76" y="1062" width="260" height="20" as="geometry" />
+        </mxCell>
+        <object id="prefixes-1" label="&lt;b&gt;LHCONE Subnets advertised&lt;/b&gt;&lt;br&gt;&lt;i&gt;IPv4&lt;/i&gt;&lt;br&gt;18.12.0.0/20&lt;br&gt;18.12.17.0/24&lt;br&gt;18.12.240.0/24&lt;br&gt;&lt;i&gt;IPv6&lt;/i&gt;&lt;br&gt;2603:4000:c00::/48&lt;br&gt;2603:4000:c11::/48&lt;br&gt;2603:4000:c10::/48" kind="prefixes" title="LHCONE Subnets advertised" prefixes="18.12.0.0/20,18.12.17.0/24,18.12.240.0/24,2603:4000:c00::/48,2603:4000:c11::/48,2603:4000:c10::/48" near="" vrf="LHCONE">
+          <mxCell style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#ffffff;strokeColor=#334155;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+            <mxGeometry x="40" y="1100" width="230" height="174" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="callout-1" label="" kind="annotation" source="link-1" target="prefixes-1">
+          <mxCell style="endArrow=none;html=1;dashed=1;dashPattern=1 3;strokeWidth=2;strokeColor=#64748b;edgeStyle=none;" edge="1" parent="1" source="link-1" target="prefixes-1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="callout-2" label="" kind="annotation" source="link-2" target="prefixes-1">
+          <mxCell style="endArrow=none;html=1;dashed=1;dashPattern=1 3;strokeWidth=2;strokeColor=#64748b;edgeStyle=none;" edge="1" parent="1" source="link-2" target="prefixes-1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
       </root>
     </mxGraphModel>
   </diagram>
