@@ -1250,6 +1250,18 @@ def test_a_root_block_named_like_another_drawings_is_suffixed():
     assert 'is taken by another drawing' in loc
 
 
+def test_a_block_that_still_holds_devices_is_not_force_deleted():
+    """When the bulk-prune gate refused a device prune, the location prune
+    went ahead anyway and the run died on Django's 'protected foreign keys'.
+    A block with devices left in it is a note, not an error."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    pr = t.split('if not LEGACY or locmap:')[1].split("# ---- ")[0]
+    assert "Device.objects.filter(location=L).count()" in pr, "deletes a block with devices in it"
+    assert 'still holds %d device(s); not removed' in pr
+    # and neither case fails the whole sync any more
+    assert 'OUT["errors"].append("could not remove location' not in pr
+
+
 def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     """On the MIT drawing the model badged every router 'router' and lost the
     SiteRM front end to shape 'controller'. A type is refused as a logo; an

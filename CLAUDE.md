@@ -29,7 +29,8 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
    marked it as invented.
 4. **Destructive operations need a gate.** Pruning more than 10% of managed
    rows requires `--allow-bulk-prune`. A demo sync once deleted 49 of 52 real
-   circuits.
+   circuits. A prune the gate refuses must not break the ones after it: a
+   block still holding devices is reported and kept, not force-deleted.
 5. **A drawing only touches its own scope.** The scope is the drawing's
    `<diagram name>`; rows carry it in custom field `drawio_diagram` (cables:
    label prefix `mit-t2:`; circuits/prefixes/IPs: `diagram=<scope>` in the
@@ -110,7 +111,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 85 tests
+python3 tools/test_pipeline.py                                    # 86 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

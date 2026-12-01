@@ -1099,11 +1099,20 @@ if not DRY and not OUT["errors"]:
         stale_l = [L for L in owned_l if L._custom_field_data.get("drawio_id") not in locmap]
         for L in sorted(guarded("locations", stale_l, len(owned_l)),
                         key=lambda L: -len(L.ancestors()) if hasattr(L, "ancestors") else 0):
+            # a location still holding devices is not an error: the device
+            # prune may have been refused by the bulk gate, and a raw
+            # "protected foreign keys" traceback failed the whole run
+            left = Device.objects.filter(location=L).count()
+            if left:
+                OUT.setdefault("notes", []).append(
+                    "block %s still holds %d device(s); not removed" % (L.name, left))
+                continue
             try:
                 L.delete()
                 pruned["locations"] += 1
             except Exception as e:
-                OUT["errors"].append("could not remove location %s: %s" % (L.name, str(e)[:120]))
+                OUT.setdefault("notes", []).append(
+                    "could not remove block %s: %s" % (L.name, str(e)[:120]))
     for ip in IPAddress.objects.filter(description__contains=MARK):
         if ours(ip.description) and "%s/%d" % (ip.host, ip.mask_length) not in want_ips:
             ip.delete()
