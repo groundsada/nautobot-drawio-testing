@@ -996,6 +996,15 @@ def test_cloud_holds_nested_pops_with_addresses():
     assert _inside(_geo(out, "32 Sixth Avenue"), _geo(out, "ESnet"))
     # two PoPs side by side, not stacked on one spot
     assert llm_edit.overlaps(out) == set(), llm_edit.overlaps(out)
+    # the cloud's name (drawn ~26px from its top) stays clear of what it
+    # holds; with ONE PoP inside (the DMZ drawing) the PoP covered it
+    out1 = os.path.join(d, "o1.drawio")
+    assert _edit(src, out1, [
+        {"op": "add_location", "name": "Internet2", "shape": "cloud"},
+        {"op": "add_location", "name": "Internet2 Chicago", "in": "Internet2"},
+        {"op": "add_device", "name": "i2-rtr", "role": "router", "in": "Internet2 Chicago",
+         "shape": "router"}]).returncode == 0
+    assert _geo(out1, "Internet2 Chicago")[1] >= _geo(out1, "Internet2")[1] + 80
     m = sync_nautobot.extract(out)
     assert m["scope"] == "mit-t2"
     locs = {l["name"]: l for l in m["locations"]}
