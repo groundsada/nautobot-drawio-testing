@@ -1427,7 +1427,13 @@ class Edit:
                     used.update(x.strip() for x in (l.get(k) or "").split(","))
                 free = [p for p in self.ports_of(dev) if p.get("label") not in used]
                 if len(free) < n:
-                    continue
+                    # a device drawn with 10 ports, all taken, used to get a
+                    # made-up "to spine-3" interface in Nautobot while the
+                    # picture still showed 10: grow the drawn row instead
+                    grown = self.grow_ports(dev, n - len(free))
+                    if not grown:
+                        continue
+                    free += grown
                 _, _, dx, dy, _, _ = self.geo(dev)
                 px, py = self.geo(peer)[:2]
                 def dist(p):
@@ -2150,6 +2156,29 @@ class Edit:
             self.log.append("added %d port(s) to %s (%s%s)" % (
                 len(names), dev.get("label"), names[0],
                 "..%s" % names[-1] if len(names) > 1 else ""))
+
+    def grow_ports(self, dev, n):
+        """Add n more ports to a device, continuing its own naming."""
+        have = [p.get("label") for p in self.ports_of(dev)]
+        if not have or len(have) + n > MAX_PORTS:
+            return []
+        m = re.fullmatch(r"(.*?)(\d+)", have[-1])
+        if not m:
+            return []
+        stem, last = m.group(1), int(m.group(2))
+        names, i = [], last
+        while len(names) < n:
+            i += 1
+            if "%s%d" % (stem, i) not in have:
+                names.append("%s%d" % (stem, i))
+        before = len(self.log)
+        self.op_add_ports({"target": dev.get("id"), "ports": names})
+        del self.log[before:]
+        made = [p for p in self.ports_of(dev) if p.get("label") in names]
+        if made:
+            self.log.append("grew %s to fit the new link(s): %s" % (
+                dev.get("label"), ", ".join(names)))
+        return made
 
     def remove_ports(self, dev, names):
         if dev is None:
