@@ -1034,8 +1034,14 @@ if not DRY and not OUT["errors"]:
     owned = mine(Device.objects.all())
     stale = [d for d in owned if d._custom_field_data.get("drawio_id") not in devmap]
     for d in guarded("devices", stale, owned.count()):
-        d.delete()
-        pruned["devices"] += 1
+        # NOTE: one cleanup run died here with KeyError('cable') inside
+        # Nautobot and printed no RESULT at all; report it and carry on
+        try:
+            d.delete()
+            pruned["devices"] += 1
+        except Exception as e:
+            OUT["errors"].append("could not remove device %s: %s: %s"
+                                 % (d.name, type(e).__name__, str(e)[:120]))
     # NOTE: this once ran over every managed interface in Nautobot, so the
     # first sync of a second drawing deleted 82 SC26 ports. Only interfaces
     # on this drawing's devices are candidates.
