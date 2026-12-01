@@ -38,7 +38,10 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
    deleted 82 SC26 ports because the interface prune was global. A row that
    exists but is another drawing's is LEFT ALONE and reported, never adopted:
    a second drawing announcing `2001:db8:100::/48` relabelled the first
-   drawing's prefix as its own.
+   drawing's prefix as its own. Nautobot makes root-level location names
+   unique database-wide, so a second drawing's block of the same name is
+   stored as `Internet2 (rewan)` and the clash is reported; the drawing
+   keeps its own name.
 
 ## How to add a new kind of thing (host, circuit, sub-range)
 
@@ -107,7 +110,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 84 tests
+python3 tools/test_pipeline.py                                    # 85 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

@@ -1237,6 +1237,19 @@ def test_a_prefix_or_ip_of_another_drawing_is_left_alone():
     assert "belongs to" in pfx and "belongs to another drawing" in addr
 
 
+def test_a_root_block_named_like_another_drawings_is_suffixed():
+    """Nautobot makes root-level location names unique database-wide: a
+    second drawing with its own 'Internet2' cloud failed to sync and every
+    PoP and router inside it cascaded. The row is suffixed with the scope,
+    on every sync -- keyed by drawio_id, the next one renamed it back."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    loc = t.split("# ---- locations (from kind=location blocks")[1].split("# ---- devices")[0]
+    assert 'name = "%s (%s)" % (L["name"], SCOPE)' in loc, "clashing root name not suffixed"
+    assert "if parent is None:" in loc and "exclude(\n                pk=obj.pk)" in loc, \
+        "clash check skips existing rows, so the next sync renames it back"
+    assert 'is taken by another drawing' in loc
+
+
 def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     """On the MIT drawing the model badged every router 'router' and lost the
     SiteRM front end to shape 'controller'. A type is refused as a logo; an

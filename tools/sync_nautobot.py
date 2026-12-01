@@ -463,7 +463,22 @@ for L in PAYLOAD.get("locations") or []:
         created = obj is None
         if created:
             obj = Location(status=st)
-        save(obj, created, {"name": L["name"], "parent": parent,
+        name = L["name"]
+        if parent is None:
+            # Nautobot requires root-level location names to be unique across
+            # the whole database, so a second drawing with its own "Internet2"
+            # cloud failed to sync and everything inside it cascaded. Each
+            # drawing keeps its own name on the page; the row is suffixed.
+            # Checked on every sync, not just the first: keyed by drawio_id,
+            # the second sync would have renamed the row back and failed again.
+            clash = Location.objects.filter(name=name, parent=None).exclude(
+                pk=obj.pk).first() if not created else Location.objects.filter(
+                name=name, parent=None).first()
+            if clash is not None:
+                name = "%s (%s)" % (L["name"], SCOPE)
+                OUT.setdefault("notes", []).append(
+                    "location %r is taken by another drawing; stored as %r" % (L["name"], name))
+        save(obj, created, {"name": name, "parent": parent,
                             "location_type": area_t if parent is not None else site_t,
                             "physical_address": L.get("address") or "",
                             "description": (L.get("description") or "")[:200],
