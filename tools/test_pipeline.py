@@ -810,7 +810,10 @@ def test_port_with_a_link_cannot_be_removed():
         {"op": "add_link", "from": "hpc-sw-1:Ethernet2", "to": "srv-1", "capacity": "100G"},
         {"op": "remove_ports", "target": "hpc-sw-1", "ports": "all"}])
     assert "carry a link" in r.stdout, r.stdout[-400:] + r.stderr[-400:]
-    assert len(_objs(out, "port")) == 4, "ports with a link on them were removed"
+    # every drawn port survives; the count is >= 4 because a bundle with no
+    # free port to land on grows the switch (claim_ports)
+    names = {p.get("label") for p in _objs(out, "port")}
+    assert {"Ethernet1", "Ethernet2", "Ethernet3", "Ethernet4"} <= names, names
 
 
 def test_rename_port_carries_its_link():
@@ -1650,6 +1653,34 @@ def test_draw_can_allow_a_bulk_prune_and_the_flag_is_not_drawn():
     # and the flag is not passed to the model as something to draw
     agent = wf.split("run the agent")[1].split("verify the edit")[0]
     assert '--prune' in agent and 're.sub(r"(?:^|\\s)--prune' in agent
+
+
+
+def test_a_link_into_a_full_device_grows_its_ports():
+    """"Add a third spine wired to all four leaves": the leaves were drawn
+    with every port taken, so Nautobot got a made-up "to spine-3" interface
+    while the picture still showed ten. The drawn row grows instead."""
+    d, src = _empty("fabric")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "DC1"},
+        {"op": "add_device", "name": "leaf-1", "role": "switch", "in": "DC1",
+         "ports": "Ethernet0-1"},
+        {"op": "add_device", "names": ["spine-1", "spine-2"], "role": "switch", "in": "DC1"},
+        {"op": "add_link", "from": "leaf-1", "to": ["spine-1", "spine-2"], "capacity": "400G"},
+        {"op": "add_device", "name": "spine-3", "role": "switch", "in": "DC1"},
+        {"op": "add_link", "from": "leaf-1", "to": "spine-3", "capacity": "400G"}])
+    assert r.returncode == 0, r.stderr[-400:]
+    assert "grew leaf-1" in r.stdout, r.stdout
+    ports = {p.get("label") for p in _objs(out, "port") if p.get("device") == "dev-leaf-1-1"}
+    assert ports == {"Ethernet0", "Ethernet1", "Ethernet2"}, ports
+    # the leaf's side of every cable is a drawn port, so the picture and
+    # Nautobot agree (the spines have no drawn ports: theirs stay named)
+    ex = sync_nautobot.extract(out)
+    leaf = "dev-leaf-1-1"
+    got = {c["a_iface"] if l["a"] == leaf else c["b_iface"]
+           for l in ex["links"] if leaf in (l["a"], l["b"]) for c in l["cables"]}
+    assert got == {"Ethernet0", "Ethernet1", "Ethernet2"}, got
 
 
 # --------------------------------------------------------------- runner
