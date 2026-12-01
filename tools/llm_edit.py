@@ -127,7 +127,7 @@ BLOCK_SHAPES = {
 }
 BLOCK_SHAPES["dashed"] = BLOCK_SHAPES["group"]
 # usable share of a cloud's box: its bulges eat the corners
-CLOUD_W, CLOUD_H = 0.62, 0.62
+CLOUD_W, CLOUD_H, CLOUD_HEAD = 0.62, 0.62, 44
 LINES = {"solid": {}, "dashed": {"dashed": 1}, "dotted": {"dashed": 1, "dashPattern": "1 4"}}
 BADGE = 12
 MAX_VIDS = 200
@@ -484,7 +484,10 @@ def _layout(root, loc):
     if cloud:
         # only the middle of a cloud is usable; grow the whole shape so the
         # devices land inside its outline, not on the bulges
-        need_w, content = widest / CLOUD_W, (sum(heights) + (len(rows) - 1) * gap_y) / CLOUD_H
+        # ...and leave the top band for the cloud's own name: with a single
+        # PoP inside, the PoP covered 'Internet2'
+        need_w = widest / CLOUD_W
+        content = (sum(heights) + (len(rows) - 1) * gap_y + CLOUD_HEAD) / CLOUD_H
     moved = {d.get("id") for d in devs}
     if need_w > bw:
         g.set("width", str(int(need_w)))
@@ -501,7 +504,7 @@ def _layout(root, loc):
         width = sum(map(wid, row)) + (len(row) - 1) * GAP_X
         if cloud:
             left = bx + (bw - width) / 2
-            top = by + (bh - total) / 2 + sum(heights[:i]) + i * gap_y
+            top = by + (bh - total + CLOUD_HEAD) / 2 + sum(heights[:i]) + i * gap_y
         else:
             # anchored right of centre: the block title sits top-left and
             # block-to-block circuits use the centre line, so a device uplink
@@ -807,6 +810,7 @@ class Edit:
         self.holder = next(self.root.iter("mxGraphModel")).find("root")
         self.ids = {el.get("id") for el in self.root.iter() if el.get("id")}
         self.errors, self.applied, self.log = [], 0, []
+        self.new_callouts = []
         # id -> fields the final lossless check may see changed; every other
         # existing shape must come out byte-identical
         self.allow = {}
@@ -2431,6 +2435,15 @@ class Edit:
             self.log.append("untagged %s %s" % (d.get("label"), name))
         self.prune_legend()
 
+    def callout_x(self, links):
+        """Under the middle of what a callout points at: under the MIT box
+        its dotted lines ran down through the whole site."""
+        xs = []
+        for t in links:
+            ends = [self.get(t.get(k)) for k in ("source", "target")] if t.get("source") else [t]
+            xs += [self.geo(x)[0] for x in ends if x is not None]
+        return sum(xs) / len(xs) if xs else None
+
     def place_panel(self, o, e, at_x=None):
         """A text panel goes where asked (and stays: blocks make room), else
         under everything: centred on `at_x` (what it points at), else in a
@@ -2498,17 +2511,9 @@ class Edit:
         h = 30 + 18 * (len(nets) + bool(v4) + bool(v6))
         ET.SubElement(c, "mxGeometry", {"x": "0", "y": "0", "width": str(int(w)),
                                         "height": str(int(h)), "as": "geometry"})
-        # under the middle of what it points at: under the MIT box its
-        # dotted lines ran down through the whole site
-        xs = []
-        for t in links:
-            for k in (("source", "target") if t.get("source") else ()):
-                end = self.get(t.get(k))
-                if end is not None:
-                    xs.append(self.geo(end)[0])
-            if not t.get("source"):
-                xs.append(self.geo(t)[0])
-        self.place_panel(o, e, sum(xs) / len(xs) if xs else None)
+        self.place_panel(o, e, self.callout_x(links))
+        if links and not o.get("pinned"):
+            self.new_callouts.append((o, links))
         for t in links:
             a = ET.SubElement(self.holder, "object", {
                 "id": self.fresh("callout"), "label": "", "kind": "annotation",
@@ -2692,6 +2697,14 @@ class Edit:
             # lay out once the whole plan is in: blocks that grew push their
             # neighbours aside, then every line whose ends moved is re-routed
             self.settle()
+            # a callout added now is centred again under its lines, which the
+            # settle may have moved, then everything settles once more
+            live = {id(o) for o in self.objects("prefixes")}
+            for o, links in self.new_callouts:
+                if id(o) in live:
+                    self.place_panel(o, {}, self.callout_x(links))
+            if self.new_callouts:
+                self.settle()
             self.claim_ports()
             self.reroute()
             self.declutter()
