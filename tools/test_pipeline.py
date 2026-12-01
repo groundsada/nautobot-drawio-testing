@@ -1257,6 +1257,27 @@ def _geo_id(path, oid):
     return tuple(float(g.get(k)) for k in ("x", "y", "width", "height"))
 
 
+def test_device_logo_shortcut_needs_a_named_vendor():
+    """The model badged every DMZ device with an unasked vendor logo. The
+    add_device shortcut draws a logo only when attrs.manufacturer names it."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_device", "name": "fw-1", "role": "firewall", "in": "MIT", "logo": "paloalto"},
+        {"op": "add_device", "name": "sw-9", "role": "switch", "in": "MIT", "logo": "cisco",
+         "attrs": {"manufacturer": "Cisco"}}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert [l.get("logo") for l in _objs(out, "logo")] == ["cisco"], r.stdout
+    assert "logo 'paloalto' not drawn" in r.stdout
+
+
+def test_vrf_is_assigned_to_the_device_before_its_interface():
+    t = sync_nautobot.REMOTE_TEMPLATE
+    body = t.split("def trunk(")[1].split("\ndef ")[0]
+    assert body.index("v.add_device(i.device)") < body.index("i.vrf = v"), \
+        "Nautobot 3 refuses an interface VRF the device does not have"
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())

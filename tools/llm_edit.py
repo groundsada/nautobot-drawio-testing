@@ -1519,7 +1519,16 @@ class Edit:
                                "sides": e.get("port_sides") or e.get("sides"),
                                "speed": e.get("port_speed")})
         if e.get("logo"):
-            self.op_add_logo({"logo": e["logo"], "on": o.get("id")})
+            # NOTE: unasked, the model put Cisco/Palo Alto/Linux marks on every
+            # device of the DMZ drawing. The add_device shortcut only takes a
+            # logo with a vendor attribute that names it; add_logo on its own
+            # is the explicit form.
+            vendor = _slug((attrs or {}).get("manufacturer") or "")
+            if vendor and vendor == _slug(e["logo"]):
+                self.op_add_logo({"logo": e["logo"], "on": o.get("id")})
+            else:
+                self.log.append("! %s: logo %r not drawn: no manufacturer says so (set "
+                                "attrs.manufacturer, or use add_logo)" % (name, e["logo"]))
         self.relayout(loc)
         return o
 
