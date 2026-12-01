@@ -344,7 +344,7 @@ from nautobot.dcim.models import Device, Cable, Interface, DeviceType, Location
 from nautobot.extras.models import Status, Role
 from nautobot.circuits.models import Circuit, Provider, CircuitType
 
-PAYLOAD = json.loads(open("/tmp/_sync_payload.json").read())
+PAYLOAD = json.loads(open(os.environ["SYNC_PAYLOAD"]).read())
 DRY = PAYLOAD["dry_run"]
 OUT = {"created": 0, "updated": 0, "skipped": 0, "errors": []}
 
@@ -1161,13 +1161,19 @@ def apply_remote(payload, expect_noop=False, result_path=None):
         print("no Ready nautobot-server pod in ns mfsada", file=sys.stderr)
         return 2
 
-    # write payload + script into the pod, then run it
+    # write payload + script into the pod, then run it. NOTE: the paths are
+    # per run. With one fixed payload path, a PR-validation sync of one
+    # drawing overwrote a /draw run's payload mid-flight, and the /draw run
+    # then synced (and tried to prune) the wrong drawing.
     import tempfile
+    import uuid
+    tag = uuid.uuid4().hex[:12]
+    remote_payload, remote_script = "/tmp/_sync_%s.json" % tag, "/tmp/_sync_%s.py" % tag
     d = pathlib.Path(tempfile.mkdtemp())
     (d / "payload.json").write_text(json.dumps(payload))
     (d / "sync.py").write_text(REMOTE_TEMPLATE)
-    for src, dst in ((d / "payload.json", "/tmp/_sync_payload.json"),
-                     (d / "sync.py", "/tmp/_sync.py")):
+    for src, dst in ((d / "payload.json", remote_payload),
+                     (d / "sync.py", remote_script)):
         r = subprocess.run(["kubectl", "cp", str(src), "mfsada/%s:%s" % (pod, dst)],
                            capture_output=True, text=True)
         if r.returncode:
@@ -1175,7 +1181,9 @@ def apply_remote(payload, expect_noop=False, result_path=None):
             return 2
     r = subprocess.run(
         ["kubectl", "exec", "-n", "mfsada", pod, "--",
-         "sh", "-c", "cd /opt/nautobot && PYTHONPATH=/opt/nautobot python /tmp/_sync.py"],
+         "sh", "-c", "cd /opt/nautobot && SYNC_PAYLOAD=%s PYTHONPATH=/opt/nautobot python %s; "
+                     "rc=$?; rm -f %s %s; exit $rc"
+         % (remote_payload, remote_script, remote_payload, remote_script)],
         capture_output=True, text=True, timeout=900)
 
     m = re.search(r"RESULT=(\{.*\})", r.stdout)

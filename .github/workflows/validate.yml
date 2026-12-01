@@ -65,17 +65,17 @@ jobs:
           echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
           chmod 600 ~/.kube/config
 
-      # every drawing, each into its own scope (its <diagram name>). This
-      # pointed at diagrams/topology.drawio, a file that no longer exists, and
-      # failed every run on the agent-test branch.
-      - name: sync every drawing
+      # every drawing, each against its own scope (its <diagram name>), as a
+      # DRY RUN. NOTE: this job used to write. Fixed to point at real
+      # drawings, it wrote every PR branch's copy of every drawing to
+      # Nautobot on each push: the scenario branches carry main's blank
+      # sc26.drawio, so validation fought the /draw runs over SC26's rows.
+      # Writes come from /draw, /apply and merges to main (apply.yml) only.
+      - name: dry-run every drawing against Nautobot
         run: |
           set -e
           for f in diagrams/*.drawio; do
             echo "== $f"
             python3 tools/tag_drawio.py tag "$f" -o /tmp/tagged.drawio
-            python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply
-            # second run must be a no-op; a pipeline that duplicates is worse
-            # than one that fails
-            python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply --expect-noop
+            python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --dry-run
           done
