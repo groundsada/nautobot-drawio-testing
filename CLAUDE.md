@@ -5,7 +5,7 @@ This repo is a **drawio -> Nautobot pipeline**. Read this before editing.
 ## What the pipeline is
 
 ```
-diagrams/sc26.drawio   (hand-authored, the SOURCE)
+diagrams/*.drawio      (sc26, mit-t2, ...: the SOURCE, one scope each)
         |
         |  tools/tag_drawio.py       wraps shapes in <object> metadata
         |  tools/sync_nautobot.py    extracts a model, writes to Nautobot
@@ -30,6 +30,12 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
 4. **Destructive operations need a gate.** Pruning more than 10% of managed
    rows requires `--allow-bulk-prune`. A demo sync once deleted 49 of 52 real
    circuits.
+5. **A drawing only touches its own scope.** The scope is the drawing's
+   `<diagram name>`; rows carry it in custom field `drawio_diagram` (cables:
+   label prefix `mit-t2:`; circuits/prefixes/IPs: `diagram=<scope>` in the
+   description). SC26 predates this: its rows are the unscoped ones. Every
+   query that prunes must go through `mine()` / `ours()`. The first MIT sync
+   deleted 82 SC26 ports because the interface prune was global.
 
 ## How to add a new kind of thing (host, circuit, sub-range)
 
@@ -42,7 +48,10 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
 
 ## The /draw agent (drawing and Nautobot in one run)
 
-`/draw <change>` on a PR runs `.github/workflows/agent-edit.yml`:
+`/draw <change>` on a PR runs `.github/workflows/agent-edit.yml`
+(`/draw [mit-t2] <change>` picks a drawing, creating it blank if new; else the
+one drawing the PR changes; else sc26). Runs queue in comment order (no
+`concurrency:` group: it silently cancelled the middle of three comments):
 model plan (`tools/llm_edit.py`, ops in `tools/llm_edit_prompt.md`) ->
 validated apply to the drawing -> tests, lossless check, drawio-skill lint
 (`tools/vendor/drawio_skill/validate.py`) -> render -> commit -> sync the
@@ -52,6 +61,19 @@ render and a Mermaid diagram built from Nautobot's read-back
 
 - The model never writes XML or styles. New capabilities are new ops in the
   `Edit` class, each validating its references, plus a line in the prompt.
+- Each op applies on its own: a failing op is rolled back (tree snapshot)
+  and reported as `! not applied`, the rest still lands. A plan where
+  nothing applies writes nothing. Big requests run in stages (`"done":
+  false`, up to 6), each planned against the drawing the last one left.
+- A new real overlap (device on device, block on block, panel on block) fails
+  the edit: `llm_edit.overlaps()`. The vendored lint's overlap count is
+  noise: it counts every device in its own block.
+- Blocks can be `box`/`rounded`/`cloud`/`group` and nest (`parent_location`;
+  in Nautobot a child `Area` under its `Site`). `add_cluster` is a group
+  block of N like devices in a grid. `tag` (badge / highlight) becomes a
+  Nautobot Tag; `add_prefixes` a callout whose prefixes become Prefixes;
+  link `vlans`/`vrf`/`a_ip`/`b_ip` become tagged VLANs, VRF and IPs. Notes
+  and text panels are drawing-only and say so.
 - Objects are keyed in Nautobot by the custom field `drawio_id` (the shape
   id), so a rename in the drawing renames the row.
 - Ports are named in `extract_inventory()` (`to <peer>`, `#n` in a bundle, or
@@ -72,10 +94,14 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 53 tests
+python3 tools/test_pipeline.py                                    # 65 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
+# a new drawing, and the MIT blueprint built offline from its staged plan
+python3 tools/make_blank_diagram.py --empty --name mit-t2 --title "MIT" -o /tmp/b.drawio
+python3 tools/llm_edit.py --drawio /tmp/b.drawio --instruction x \
+  --plan examples/mit-t2.plan.json -o /tmp/mit.drawio
 ```
 
 ## Style

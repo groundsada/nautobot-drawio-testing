@@ -20,6 +20,15 @@ jobs:
       - name: regression tests (every audited bug)
         run: python3 tools/test_pipeline.py
 
+      - name: every drawing tags losslessly and extracts
+        run: |
+          set -e
+          for f in diagrams/*.drawio; do
+            python3 tools/tag_drawio.py tag "$f" -o /tmp/t.drawio
+            python3 tools/tag_drawio.py check "$f" /tmp/t.drawio
+            python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster
+          done
+
       - name: tag a fixture and prove styles are unchanged
         run: |
           python3 tools/tag_drawio.py tag examples/fixture.drawio -o /tmp/tagged.drawio
@@ -56,12 +65,17 @@ jobs:
           echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
           chmod 600 ~/.kube/config
 
-      - name: tag diagram
-        run: python3 tools/tag_drawio.py tag diagrams/topology.drawio -o /tmp/tagged.drawio
-
-      - name: sync
+      # every drawing, each into its own scope (its <diagram name>). This
+      # pointed at diagrams/topology.drawio, a file that no longer exists, and
+      # failed every run on the agent-test branch.
+      - name: sync every drawing
         run: |
-          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply
-          # second run must be a no-op; a pipeline that duplicates is worse
-          # than one that fails
-          python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply --expect-noop
+          set -e
+          for f in diagrams/*.drawio; do
+            echo "== $f"
+            python3 tools/tag_drawio.py tag "$f" -o /tmp/tagged.drawio
+            python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply
+            # second run must be a no-op; a pipeline that duplicates is worse
+            # than one that fails
+            python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply --expect-noop
+          done

@@ -1,6 +1,6 @@
 name: screenshots
 
-# Renders diagrams/sc26.drawio and posts it on the PR.
+# Renders every diagrams/*.drawio and posts them on the PR.
 #
 # Format is SVG, not PNG. Measured on ubuntu-latest:
 #   PNG  -> "Renderer process crashed" / UnknownVizError (needs canvas/GPU)
@@ -36,36 +36,43 @@ jobs:
       - name: render to svg
         run: |
           mkdir -p diagrams/rendered
-          docker run --rm -v "$PWD/diagrams:/data" \
-            rlespinasse/drawio-desktop-headless:latest \
-            -x -f svg -b 24 -o /data/rendered/sc26.svg /data/sc26.drawio
+          for f in diagrams/*.drawio; do
+            n=$(basename "$f" .drawio)
+            docker run --rm -v "$PWD/diagrams:/data" \
+              rlespinasse/drawio-desktop-headless:latest \
+              -x -f svg -b 24 -o "/data/rendered/$n.svg" "/data/$n.drawio"
+          done
           ls -l diagrams/rendered/
 
       - name: verify the render is real
         run: |
-          f=diagrams/rendered/sc26.svg
-          [ -s "$f" ] || { echo "::error::no svg produced"; exit 1; }
-          python3 - "$f" <<'PY'
-          import sys, re
-          s = open(sys.argv[1]).read()
-          rects = len(re.findall(r'<rect', s))
-          paths = len(re.findall(r'<path', s))
-          print(f"  {len(s)} bytes, {rects} rects, {paths} paths")
-          # Assert on SHAPES, not just any element: a blank render still contains
-          # a viewBox and text, so counting <text> alone passed an empty image
-          # during testing. Five blocks must produce at least five rects.
-          assert rects >= 5, f"only {rects} rects -- render looks blank"
-          assert paths >= 2, f"only {paths} paths -- edges missing"
-          for label in ("SCinet NOC", "StarLight", "Caltech", "Ciena", "HPC"):
-              assert label in s, f"label missing from render: {label}"
-          print("  render verified: shapes and labels present")
+          python3 - <<'PY'
+          import glob, os, re
+          import xml.etree.ElementTree as ET
+          for d in sorted(glob.glob("diagrams/*.drawio")):
+              f = "diagrams/rendered/%s.svg" % os.path.basename(d)[:-7]
+              assert os.path.getsize(f) > 0, "no svg for %s" % d
+              s = open(f).read()
+              rects = len(re.findall(r'<rect', s))
+              paths = len(re.findall(r'<path', s))
+              print(f"  {f}: {len(s)} bytes, {rects} rects, {paths} paths")
+              # Assert on SHAPES, not just any element: a blank render still
+              # contains a viewBox and text, so counting <text> alone passed
+              # an empty image during testing.
+              assert rects >= 2, f"only {rects} rects -- render looks blank"
+              # every block the drawing declares must show up by name
+              for o in ET.parse(d).getroot().iter("object"):
+                  if o.get("kind") == "location":
+                      label = (o.get("label") or "").split(" ")[0]
+                      assert label in s, f"label missing from {f}: {label}"
+          print("  renders verified: shapes and block labels present")
           PY
 
       - name: commit the render to the PR branch
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add diagrams/rendered/sc26.svg
+          git add diagrams/rendered/*.svg
           if git diff --cached --quiet; then
             echo "::notice::no visual change"
             exit 0
@@ -82,10 +89,14 @@ jobs:
         with:
           script: |
             const branch = context.payload.pull_request.head.ref;
-            const url = `https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${branch}/diagrams/rendered/sc26.svg`;
+            const names = require('fs').readdirSync('diagrams')
+              .filter(f => f.endsWith('.drawio')).map(f => f.slice(0, -7));
+            const body = ['### Rendered diagrams', ...names.map(n =>
+              `#### ${n}\n\n<img src="https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${branch}/diagrams/rendered/${n}.svg?t=${Date.now()}" width="760" alt="${n}">`),
+              '_SVG rendered from `diagrams/*.drawio` in CI, committed to `diagrams/rendered/`._'].join('\n\n');
             await github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `### Rendered diagram\n\n<img src="${url}?t=${Date.now()}" width="760" alt="topology">\n\n_SVG rendered from \`diagrams/sc26.drawio\` in CI. Also committed to \`diagrams/rendered/sc26.svg\`._`
+              body
             });

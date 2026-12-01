@@ -4,8 +4,14 @@ name: agent edit
 #
 #   /draw add a 400G circuit WC99 between SCinet NOC and Caltech Booth 5438
 #   /draw rename hpc-sw-1 to hpc-n9k-1 and move star-cr6 to the Ciena booth
+#   /draw [mit-t2] add an ESnet cloud with bost-cr6 ...   (a named drawing;
+#                  created blank if it does not exist yet)
 #
-# One run: the agent edits diagrams/sc26.drawio, the edit is verified (tests,
+# Which drawing: the [name] prefix if given; else the one drawing this PR
+# changes; else diagrams/sc26.drawio. Each drawing syncs to its own scope in
+# Nautobot (its <diagram name>), so one drawing never prunes another's rows.
+#
+# One run: the agent edits the drawing, the edit is verified (tests,
 # lossless check, drawio-skill lint), rendered, committed to the PR branch,
 # then the committed drawing is synced to Nautobot and read back. The reply
 # shows both: the rendered drawing and a diagram built from Nautobot's rows.
@@ -27,10 +33,9 @@ permissions:
   pull-requests: write
   statuses: write
 
-# shared with screenshots.yml so the two never push to the same PR branch at once
-concurrency:
-  group: diagram-pr-${{ github.event.issue.number }}
-  cancel-in-progress: false
+# No `concurrency:` group. GitHub keeps only ONE pending run per group and
+# cancels the rest, so three /draw comments in a row lost the middle one with
+# no reply at all. Runs queue themselves instead (first step of the job).
 
 jobs:
   edit:
@@ -41,7 +46,34 @@ jobs:
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
                github.event.comment.author_association)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
+      # an immediate sign the comment was seen, before any waiting
+      - name: acknowledge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" \
+            -f content=eyes >/dev/null || true
+
+      # one /draw at a time, in comment order: wait for every earlier run of
+      # this workflow that is still queued or running
+      - name: wait for earlier /draw runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 160); do
+            n=$(gh run list --workflow agent-edit.yml --limit 50 \
+                  --json databaseId,status \
+                  --jq "[.[] | select(.databaseId < ${{ github.run_id }}) |
+                         select(.status != \"completed\")] | length")
+            [ "${n:-0}" = "0" ] && exit 0
+            echo "waiting for $n earlier run(s)..."
+            sleep 15
+          done
+          echo "::warning::gave up waiting for earlier runs after 40 minutes"
+
       - name: check the agent is configured
         id: cfg
         env:
@@ -71,6 +103,40 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh pr checkout ${{ github.event.issue.number }}
+          # an earlier queued run may have pushed while this one waited
+          git pull --ff-only || true
+
+      - name: pick the drawing
+        if: steps.cfg.outputs.configured == 'true'
+        id: pick
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INSTRUCTION: ${{ github.event.comment.body }}
+        run: |
+          gh pr diff ${{ github.event.issue.number }} --name-only > /tmp/changed.txt || true
+          python3 - <<'PY'
+          import os, re, pathlib, subprocess, sys
+          body = os.environ["INSTRUCTION"]
+          m = re.search(r"^\s*/draw\s+\[([a-z][a-z0-9-]{1,30})\]", body, re.M)
+          changed = sorted({l.strip() for l in open("/tmp/changed.txt")
+                            if re.fullmatch(r"diagrams/[a-z][a-z0-9-]*\.drawio", l.strip())})
+          if m:
+              name = m.group(1)
+          elif len(changed) == 1:
+              name = pathlib.Path(changed[0]).stem
+          else:
+              name = "sc26"
+          path = "diagrams/%s.drawio" % name
+          if not os.path.exists(path):
+              # a new drawing starts as a title and a legend; the scope in
+              # Nautobot is its name
+              subprocess.run([sys.executable, "tools/make_blank_diagram.py", "--empty",
+                              "--name", name, "--title", name, "-o", path], check=True)
+              print("created a blank", path)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("diagram=%s\nname=%s\n" % (path, name))
+          print("drawing:", path)
+          PY
 
       - name: run the agent
         if: steps.cfg.outputs.configured == 'true'
@@ -80,12 +146,17 @@ jobs:
           NRP_BASE_URL: ${{ vars.NRP_BASE_URL }}
           NRP_ANTHROPIC_MODEL: ${{ vars.NRP_MODEL || 'gpt-oss' }}
           INSTRUCTION: ${{ github.event.comment.body }}
+          DIAGRAM: ${{ steps.pick.outputs.diagram }}
         run: |
           # strip the leading '/draw ' command word
           python3 - <<'PY'
           import os, subprocess, sys
           import re
-          m = re.search(r"^\s*/draw\s+(.+)$", os.environ["INSTRUCTION"], re.M)
+          D = os.environ["DIAGRAM"]
+          # the instruction is everything after '/draw [name]', all lines: a
+          # long scenario arrives as several paragraphs
+          m = re.search(r"^\s*/draw\s+(?:\[[a-z0-9-]+\]\s*)?(.+)\Z",
+                        os.environ["INSTRUCTION"], re.M | re.S)
           if not m:
               print("no /draw line in the comment; nothing to do")
               sys.exit(0)
@@ -93,8 +164,7 @@ jobs:
           # "/draw undo" puts the drawing back as it was before the last
           # agent commit on this branch: no model, and a normal new commit
           if re.fullmatch(r"(?i)(undo|revert)( last( change| edit)?)?\.?", instruction):
-              log = subprocess.run(["git", "log", "--format=%H %s", "--",
-                                    "diagrams/sc26.drawio"],
+              log = subprocess.run(["git", "log", "--format=%H %s", "--", D],
                                    capture_output=True, text=True).stdout.splitlines()
               # each earlier undo already used up one edit: skip that many
               agent = [l for l in log if l.split(" ", 1)[1].startswith("agent: ")]
@@ -107,17 +177,16 @@ jobs:
               if last is None:
                   open("/tmp/edit.log", "w").write("nothing to undo: no agent commit on this branch\n")
                   sys.exit(1)
-              subprocess.run(["git", "checkout", last + "^", "--", "diagrams/sc26.drawio"],
-                             check=True)
+              subprocess.run(["git", "checkout", last + "^", "--", D], check=True)
               msg = "  - restored the drawing from before %s\n" % last[:7]
               print(msg)
               open("/tmp/edit.log", "w").write(msg)
               open("/tmp/plan.json", "w").write('{"summary":"Undid the last agent edit.","edits":[]}')
               sys.exit(0)
           r = subprocess.run([sys.executable, "tools/llm_edit.py",
-                              "--drawio", "diagrams/sc26.drawio",
+                              "--drawio", D,
                               "--instruction", instruction,
-                              "-o",       "diagrams/sc26.drawio",
+                              "-o",       D,
                               "--json",   "/tmp/plan.json"],
                              capture_output=True, text=True)
           print(r.stdout)
@@ -129,15 +198,20 @@ jobs:
 
       - name: verify the edit before committing
         if: steps.cfg.outputs.configured == 'true' && success()
+        env:
+          DIAGRAM: ${{ steps.pick.outputs.diagram }}
         run: |
+          # without pipefail `validate.py | tee` always succeeded, so a lint
+          # ERROR never failed the edit
+          set -o pipefail
           python3 tools/test_pipeline.py
-          python3 tools/tag_drawio.py check diagrams/sc26.drawio diagrams/sc26.drawio
-          python3 tools/sync_nautobot.py --drawio diagrams/sc26.drawio \
-            --dry-run --skip-cluster
+          python3 tools/tag_drawio.py check "$DIAGRAM" "$DIAGRAM"
+          python3 tools/sync_nautobot.py --drawio "$DIAGRAM" --dry-run --skip-cluster
           # structural lint from Agents365-ai/drawio-skill: errors (dangling
           # edges, broken parents, duplicate ids) fail the edit; warnings are
-          # reported in the reply
-          python3 tools/vendor/drawio_skill/validate.py diagrams/sc26.drawio --score \
+          # reported in the reply. Real shape overlaps are already refused by
+          # llm_edit itself (its lint counts every device in its block).
+          python3 tools/vendor/drawio_skill/validate.py "$DIAGRAM" --score \
             | tee /tmp/lint.txt
 
       # Rendered here rather than left to screenshots.yml: a push made with
@@ -146,12 +220,14 @@ jobs:
       # headless renderer on hosted runners.
       - name: render the edited diagram
         if: steps.cfg.outputs.configured == 'true' && success()
+        env:
+          NAME: ${{ steps.pick.outputs.name }}
         run: |
           mkdir -p diagrams/rendered
           docker run --rm -v "$PWD/diagrams:/data" \
             rlespinasse/drawio-desktop-headless:latest \
-            -x -f svg -b 24 -o /data/rendered/sc26.svg /data/sc26.drawio
-          python3 - diagrams/rendered/sc26.svg <<'PY'
+            -x -f svg -b 24 -o "/data/rendered/$NAME.svg" "/data/$NAME.drawio"
+          python3 - "diagrams/rendered/$NAME.svg" <<'PY'
           import sys, re
           s = open(sys.argv[1]).read()
           rects, paths = len(re.findall(r'<rect', s)), len(re.findall(r'<path', s))
@@ -166,18 +242,19 @@ jobs:
           # via env, never ${{ }} inside run: -- the comment is user text and
           # interpolating it into the script is a shell-injection hole
           COMMENT: ${{ github.event.comment.body }}
+          NAME: ${{ steps.pick.outputs.name }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # stage first: `git diff` without --cached reports nothing for a
           # change that has not been added yet, which made this check always
           # say "no change" even when the agent had edited the file
-          git add diagrams/sc26.drawio diagrams/rendered/sc26.svg
+          git add "diagrams/$NAME.drawio" "diagrams/rendered/$NAME.svg"
           if git diff --cached --quiet; then
             echo "::notice::agent produced no change to the diagram"
             exit 0
           fi
-          git commit -m "agent: $(printf '%s' "$COMMENT" | head -1 | cut -c1-72)"
+          git commit -m "agent: $(printf '%s' "$COMMENT" | grep -m1 '/draw' | cut -c1-72)"
           # rebase in case anything landed meanwhile; on a conflicting render
           # keep this run's (in a rebase, "theirs" is the commit being replayed)
           git pull --rebase -X theirs origin "$(git branch --show-current)"
@@ -193,11 +270,12 @@ jobs:
           steps.commit.outputs.sha != '' && vars.NAUTOBOT_SYNC_ENABLED == 'true'
         env:
           KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+          DIAGRAM: ${{ steps.pick.outputs.diagram }}
         run: |
           umask 077
           mkdir -p ~/.kube
           printf '%s' "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
-          python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/tagged.drawio
+          python3 tools/tag_drawio.py tag "$DIAGRAM" -o /tmp/tagged.drawio
           python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply \
             --result /tmp/result.json
           # second run must change nothing: proves the write converged
@@ -212,6 +290,7 @@ jobs:
           COMMITTED: ${{ steps.commit.outcome }}
           SHA: ${{ steps.commit.outputs.sha }}
           NAUTOBOT: ${{ steps.nautobot.outcome }}
+          NAME: ${{ steps.pick.outputs.name }}
         with:
           script: |
             const ok = process.env.OUTCOME === 'success' && process.env.COMMITTED === 'success';
@@ -237,7 +316,7 @@ jobs:
             const plan = read('/tmp/plan.json', 6000) || '(no plan produced)';
             // pinned to the commit sha so the image never shows a cached older render
             const img = process.env.SHA
-              ? `<img src="https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${process.env.SHA}/diagrams/rendered/sc26.svg" width="760" alt="diagram after this edit">`
+              ? `<img src="https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${process.env.SHA}/diagrams/rendered/${process.env.NAME}.svg" width="760" alt="diagram after this edit">`
               : '';
             const nb = process.env.NAUTOBOT === 'success'
               ? `#### Nautobot, read back after the write\n\n${read('/tmp/nautobot.md', 20000)}`
@@ -247,12 +326,16 @@ jobs:
             const body = ok && !process.env.SHA
               ? `### No change\n\nThe plan applied but left the drawing identical, so nothing was committed or written.\n\n\`\`\`\n${log}\n\`\`\``
               : ok
-              ? [`### Drawing and Nautobot updated`, summary && `> ${summary}`,
+              ? [`### Drawing and Nautobot updated (\`${process.env.NAME}\`)` +
+                   (/! not applied/.test(log) ? ' — some parts not applied, see the ! lines' : ''),
+                 summary && `> ${summary}`,
                  '```\n' + log + '\n```',
                  `#### Drawing (\`${process.env.SHA.slice(0, 7)}\`)`, img,
                  lint && `<sub>drawio-skill lint: ${lint}</sub>`, nb,
                  `<details><summary>plan</summary>\n\n\`\`\`json\n${plan}\n\`\`\`\n</details>`,
                  `Comment \`/draw <change>\` again to keep editing.`].filter(Boolean).join('\n\n')
+              : process.env.OUTCOME === 'cancelled' || !process.env.OUTCOME
+              ? `### Edit not run\n\nThis run was cancelled or timed out before the edit finished. Nothing was committed and Nautobot was not touched. See the [workflow run](${run}); comment the \`/draw\` again to retry.`
               : `### Edit not applied\n\n\`\`\`\n${read('/tmp/edit.log', 3000) || 'no output'}\n\`\`\`\n\nNothing was committed and Nautobot was not touched. See the [workflow run](${run}).`;
             // the API answered 500 once and the operator got no reply at all;
             // retry server errors before giving up

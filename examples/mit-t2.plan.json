@@ -1,0 +1,43 @@
+[
+ {"edits":[
+  {"op":"add_note","look":"text","title":"MIT Tier-2 facility","width":260,"x":40,"y":110,
+   "items":["HPRCF at Bates Laboratory, Middleton MA, ~20 miles north of MIT campus",
+            "25,000 processor cores across hundreds of servers",
+            "Multi-petabyte storage incl. 15 PB shared tape with Harvard",
+            "70+ water-cooled racks",
+            "Dual 100 Gbps fiber: ESnet Cambridge MA and LHCONE Manhattan NY"],
+   "links":[{"text":"WLCG CRIC","url":"http://wlcg-cric.cern.ch/"}]},
+  {"op":"add_location","name":"ESnet","shape":"cloud","x":360,"y":110},
+  {"op":"add_location","name":"Lumen Cambridge 1","in":"ESnet","address":"300 Bent Street, Cambridge, MA 02141"},
+  {"op":"add_location","name":"32 Sixth Avenue","in":"ESnet","address":"32 Sixth Avenue, 24th Floor, New York, NY 10013"},
+  {"op":"add_device","name":"bost-cr6","role":"router","in":"Lumen Cambridge 1"},
+  {"op":"add_device","name":"newy32aoa-cr6","role":"router","in":"32 Sixth Avenue"},
+  {"op":"add_location","name":"MIT Tier-2 Computing Center","fill":"#e2e8f0","stroke":"#475569","right_of":"ESnet","address":"HPRCF, Bates Laboratory, Middleton, MA"},
+  {"op":"add_device","names":["border-1","border-2"],"role":"border","in":"MIT Tier-2 Computing Center"},
+  {"op":"add_device","name":"site-router","role":"router","in":"MIT Tier-2 Computing Center"},
+  {"op":"add_device","name":"tor-1","role":"switch","in":"MIT Tier-2 Computing Center"},
+  {"op":"add_device","name":"siterm-fe","role":"controller","in":"MIT Tier-2 Computing Center"},
+  {"op":"add_cluster","name":"XRootD data movers","in":"MIT Tier-2 Computing Center","count":8,"prefix":"xrootd-","role":"dtn","shape":"server"},
+  {"op":"add_cluster","name":"Ceph or HDFS production storage","in":"MIT Tier-2 Computing Center","count":8,"prefix":"ceph-","role":"storage","shape":"storage"}
+ ],"done":false},
+ {"edits":[
+  {"op":"add_link","from":"border-1","to":"bost-cr6","capacity":"100G","vlans":"2018,2000"},
+  {"op":"add_link","from":"border-2","to":"newy32aoa-cr6","capacity":"100G","vlans":"2018,2000"},
+  {"op":"add_link","from":["border-1","border-2"],"to":"site-router","capacity":"100G"},
+  {"op":"add_link","from":"site-router","to":"tor-1","capacity":"100G"},
+  {"op":"add_link","from":"tor-1","to":"xrootd-*","capacity":"100G"},
+  {"op":"add_link","from":"siterm-fe","to":"tor-1","capacity":"10G"}
+ ],"done":false},
+ {"edits":[
+  {"op":"tag","target":"tor-1","tag":"SENSE controlled","color":"green","highlight":true},
+  {"op":"tag","target":"xrootd-*","tag":"SENSE SiteRM Agent","color":"blue","badge":true},
+  {"op":"tag","target":"siterm-fe","tag":"SiteRM Front End","color":"blue","highlight":true},
+  {"op":"add_prefixes","title":"LHCONE Subnets advertised","vrf":"LHCONE","prefixes":["18.12.0.0/20","18.12.17.0/24","18.12.240.0/24","2603:4000:c00::/48","2603:4000:c11::/48","2603:4000:c10::/48"],"from":["link-1","link-2"]},
+  {"op":"add_note","look":"text","title":"SENSE / Rucio requirements","width":420,
+   "items":["10 VLANs to ESnet wherever an ESnet BGP peer is located",
+            "16 IPv6 /64 subnets for the XRootD data movers",
+            "Management access to the Site Router / ToR for the Site-RM",
+            "One-time QoS: ingress marking observation, egress queue placement",
+            "Container host for the SiteRM Front End, reaching the ToR and agents"]}
+ ]}
+]

@@ -31,16 +31,29 @@ def render(result):
     by_loc = defaultdict(list)
     for d in devs:
         by_loc[d["location"]].append(d)
+    # older read-backs list location names; newer ones carry parent/address
+    locs = [l if isinstance(l, dict) else {"name": l} for l in st.get("locations", [])]
+    kids = defaultdict(list)
+    names = {l["name"] for l in locs}
+    for l in locs:
+        kids[l.get("parent") if l.get("parent") in names else None].append(l)
     lines = ["flowchart LR"]
-    for loc in st.get("locations", []):
-        lines.append("  subgraph %s[%s]" % (nid("L_", loc), q(loc)))
-        lines.append("    direction TB")
-        for d in by_loc.get(loc, []):
-            lines.append("    %s[%s]" % (nid("D_", d["name"]),
-                                         q("%s<br/>%s" % (d["name"], d["role"]))))
-        if not by_loc.get(loc):
-            lines.append("    %s[ ]:::empty" % nid("E_", loc))
-        lines.append("  end")
+
+    def block(l, depth):
+        pad = "  " * depth
+        lines.append("%ssubgraph %s[%s]" % (pad, nid("L_", l["name"]), q(l["name"])))
+        lines.append("%s  direction TB" % pad)
+        for d in by_loc.get(l["name"], []):
+            tags = "<br/><i>%s</i>" % ", ".join(d["tags"]) if d.get("tags") else ""
+            lines.append("%s  %s[%s]" % (pad, nid("D_", d["name"]),
+                                         q("%s<br/>%s%s" % (d["name"], d["role"], tags))))
+        for k in kids.get(l["name"], []):
+            block(k, depth + 1)
+        if not by_loc.get(l["name"]) and not kids.get(l["name"]):
+            lines.append("%s  %s[ ]:::empty" % (pad, nid("E_", l["name"])))
+        lines.append("%send" % pad)
+    for l in kids[None]:
+        block(l, 1)
     # a 3x100G bundle is three cables; draw it as one line labelled 3x
     pairs = Counter()
     for c in st.get("cables", []):
@@ -50,8 +63,8 @@ def render(result):
     for (a, b), n in sorted(pairs.items()):
         lines.append("  %s ---|%s| %s" % (nid("D_", a), q("%d cable%s" % (n, "s" * (n > 1))),
                                           nid("D_", b)))
-    term = {c["label"]: c.get("A", "").split(":")[0] for c in st.get("cables", [])
-            if " term" in c["label"]}
+    term = {c["label"].split(":")[-1]: c.get("A", "").split(":")[0]
+            for c in st.get("cables", []) if " term" in c["label"]}
     for c in st.get("circuits", []):
         ends = c.get("ends") or {}
         a = term.get("%s termA" % c["cid"])
@@ -62,24 +75,43 @@ def render(result):
             lines.append("  %s -.-|%s| %s" % (a, q(c["cid"]), z))
     lines.append("  classDef empty fill:none,stroke:none")
 
-    rows = ["| device | role | location | type | ports |", "|---|---|---|---|---|"]
-    rows += ["| %s | %s | %s | %s | %d |" % (d["name"], d["role"], d["location"],
-                                             d["type"], d["ports"]) for d in devs]
+    rows = ["| device | role | location | type | ports | tags | VLANs | addresses |",
+            "|---|---|---|---|---|---|---|---|"]
+    rows += ["| %s | %s | %s | %s | %d | %s | %s | %s |" % (
+        d["name"], d["role"], d["location"], d["type"], d["ports"],
+        ", ".join(d.get("tags") or []) or "-",
+        ", ".join(map(str, d.get("vlans") or [])) or "-",
+        ", ".join(d.get("ips") or []) or "-") for d in devs]
     circ = ["| circuit | provider | A | Z |", "|---|---|---|---|"]
     circ += ["| %s | %s | %s | %s |" % (c["cid"], c["provider"],
                                         (c.get("ends") or {}).get("A", "-"),
                                         (c.get("ends") or {}).get("Z", "-"))
              for c in st.get("circuits", [])]
     pr = result.get("pruned") or {}
-    head = ("created %d, updated %d, unchanged %d; removed %d device(s), %d cable(s)"
-            % (result.get("created", 0), result.get("updated", 0),
-               result.get("unchanged", 0), pr.get("devices", 0), pr.get("cables", 0)))
+    head = ("created %d, updated %d, unchanged %d; removed %s"
+            % (result.get("created", 0), result.get("updated", 0), result.get("unchanged", 0),
+               ", ".join("%d %s" % (v, k) for k, v in sorted(pr.items()) if v) or "nothing"))
     out = ["```mermaid", *lines, "```", "", head, ""]
+    if st.get("scope"):
+        out[-2] = "scope `%s`: %s" % (st["scope"], head)
+    placed = [l for l in locs if l.get("address") or l.get("parent")]
+    if placed:
+        out += ["| location | inside | address |", "|---|---|---|"]
+        out += ["| %s | %s | %s |" % (l["name"], l.get("parent") or "-", l.get("address") or "-")
+                for l in placed] + [""]
     if devs:
         out += ["<details><summary>%d devices, %d cables</summary>" % (
             len(devs), len(st.get("cables", []))), "", *rows, "", "</details>", ""]
     if st.get("circuits"):
-        out += circ
+        out += circ + [""]
+    if st.get("prefixes"):
+        out += ["| prefix | VRF | description |", "|---|---|---|"]
+        out += ["| %s | %s | %s |" % (p["prefix"], ", ".join(p.get("vrfs") or []) or "-",
+                                      p.get("description") or "")
+                for p in st["prefixes"]] + [""]
+    if st.get("vlans"):
+        out += ["VLANs on links: " + ", ".join(
+            "%s (%s)" % (v["vid"], v["group"]) for v in st["vlans"]), ""]
     return "\n".join(out)
 
 

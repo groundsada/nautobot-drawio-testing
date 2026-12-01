@@ -278,8 +278,16 @@ def test_remote_script_sums_vlan_spans():
     A mis-parse that yields 2000-9999 would otherwise write 8000 rows.
     """
     t = sync_nautobot.REMOTE_TEMPLATE
-    assert "hi - lo > 200" in t, "span sanity guard missing"
-    assert "range(lo, hi + 1)" in t, "VLAN expansion missing"
+    assert "len(ids) > 201" in t, "span sanity guard missing"
+    # the template's parser is the module's, copied: both must expand spans
+    # and lists alike, and refuse what they cannot read
+    assert sync_nautobot.vids("3000-3002") == [3000, 3001, 3002]
+    assert sync_nautobot.vids("2018, 2000") == [2000, 2018]
+    assert sync_nautobot.vids("3000-x") is None
+    body = t.split("def vids(spec):")[1].split("\ndef ")[0]
+    ns = {"re": __import__("re")}
+    exec("def vids(spec):" + body.replace("\\\\", "\\"), ns)
+    assert ns["vids"]("10,20-22") == [10, 20, 21, 22] and ns["vids"]("a") is None
 
 
 def test_remote_script_uses_per_circuit_hop_index():
@@ -475,7 +483,9 @@ def test_prune_is_scoped_to_owned_rows():
     """
     t = sync_nautobot.REMOTE_TEMPLATE
     assert "managed-by=drawio-pipeline" in t, "ownership marker missing"
-    assert 'description__contains="managed-by=drawio-pipeline"' in t, \
+    assert 'MARK = "managed-by=drawio-pipeline"' in t and \
+        "Circuit.objects.filter(description__contains=MARK)" in t and \
+        "if ours(c.description)]" in t.split("stale_circuits")[0], \
         "pruner is not scoped to owned rows"
     # the old unscoped form must be gone
     assert 'for c in Circuit.objects.all()' not in t, \
@@ -640,14 +650,33 @@ def test_update_delete_move_keep_ids_and_cascade():
     assert [l["capacity"] for l in ex["links"] if l["link_id"] == "link-1"] == ["800G"]
 
 
-def test_plan_is_refused_whole():
-    """One bad reference refuses the plan; half a plan must never be written."""
+def test_failed_op_is_rolled_back_and_the_rest_applies():
+    """One bad reference used to refuse the whole plan ('Agent edit failed'
+    four times on one HPC request). Now that op alone is rolled back and
+    reported; nothing of it may reach the file. A plan where nothing applies
+    still writes nothing."""
     d, src = _blank()
     out = os.path.join(d, "o.drawio")
     r = _edit(src, out, [HPC[0], {"op": "add_link", "from": "noka-3", "to": "nope",
                                   "capacity": "100G"}])
-    assert r.returncode == 1 and "no device named 'nope'" in r.stderr, r.stderr[-300:]
-    assert not os.path.exists(out), "a refused plan wrote a file"
+    assert r.returncode == 0 and "not applied" in r.stdout and "no device named 'nope'" \
+        in r.stdout, r.stdout[-300:] + r.stderr[-300:]
+    assert [o.get("label") for o in _objs(out, "device")] == ["noka-3"]
+    assert not _objs(out, "link"), "the refused link was half-drawn"
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(src, out2, [{"op": "add_link", "from": "x", "to": "nope", "capacity": "100G"}])
+    assert r.returncode == 1 and not os.path.exists(out2), "a plan with nothing applied wrote a file"
+
+
+def test_failed_op_rollback_restores_its_partial_changes():
+    """An op that fails half-way (port 3 of 4 already drawn) must leave no
+    trace: rollback restores the tree as it was before that op."""
+    d, out, r = _hpc([{"op": "add_ports", "target": ["hpc-sw-1", "srv-1"], "ports": "e1-2"},
+                      {"op": "add_ports", "target": ["noka-3", "srv-1"], "ports": "e1-2"}])
+    assert r.returncode == 0 and "already has port" in r.stdout, r.stdout + r.stderr
+    owners = {o.get("device") for o in _objs(out, "port")}
+    noka = next(o.get("id") for o in _objs(out, "device") if o.get("label") == "noka-3")
+    assert noka not in owners, "the failed op's ports on noka-3 survived the rollback"
 
 
 def test_attrs_cannot_smuggle_reserved_keys_or_markup():
@@ -711,8 +740,10 @@ def test_remote_script_keys_on_drawio_id_and_reads_back():
     t = sync_nautobot.REMOTE_TEMPLATE
     assert "by_drawio(Device" in t and "by_drawio(Location" in t, "names used as keys"
     assert 'OUT["state"]' in t, "no read-back for the PR comment"
-    assert "allow_bulk_prune" in t.split("drawing-owned devices")[0][-600:], \
-        "device prune has no bulk guard"
+    guard = t.split("def guarded(")[1].split("\n\n")[0]
+    assert "allow_bulk_prune" in guard and "total * 0.1" in guard, "bulk guard lost its teeth"
+    for kind in ("devices", "locations", "prefixes"):
+        assert 'guarded("%s"' % kind in t, "%s prune has no bulk guard" % kind
 
 
 def test_nautobot_view_draws_from_readback_only():
@@ -777,7 +808,8 @@ def test_port_with_a_link_cannot_be_removed():
         {"op": "add_ports", "target": "hpc-sw-1", "ports": "Ethernet1-4"},
         {"op": "add_link", "from": "hpc-sw-1:Ethernet2", "to": "srv-1", "capacity": "100G"},
         {"op": "remove_ports", "target": "hpc-sw-1", "ports": "all"}])
-    assert r.returncode == 1 and "carry a link" in r.stderr, r.stderr[-400:]
+    assert "carry a link" in r.stdout, r.stdout[-400:] + r.stderr[-400:]
+    assert len(_objs(out, "port")) == 4, "ports with a link on them were removed"
 
 
 def test_rename_port_carries_its_link():
@@ -843,9 +875,11 @@ def test_look_ops_shapes_colours_logos_text():
 def test_look_ops_refuse_arbitrary_style():
     d, out, r = _hpc([{"op": "restyle", "target": "noka-3",
                        "props": {"image": "https://evil.example/x.png"}}])
-    assert r.returncode == 1 and "not allowed" in r.stderr, r.stderr[-300:]
+    assert r.returncode == 0 and "not applied" in r.stdout and "not allowed" in r.stdout, \
+        r.stdout[-300:] + r.stderr[-300:]
+    assert "evil.example" not in pathlib.Path(out).read_text(), "refused style reached the file"
     d, out, r = _hpc([{"op": "recolor", "target": "noka-3", "color": "url(#x)"}])
-    assert r.returncode == 1
+    assert "not applied" in r.stdout and "url(" not in pathlib.Path(out).read_text()
 
 
 def test_grown_block_pushes_neighbour_and_legend_away():
@@ -885,6 +919,292 @@ def test_remote_script_syncs_drawn_ports():
     ports = t.index('d.get("ports")')
     assert ports < t.index('for l in PAYLOAD.get("links")'), "ports synced after links"
     assert "want_ifaces.add((dev.pk, p[\"name\"]))" in t, "drawn ports would be pruned"
+
+
+# ------------------------- a second drawing: clouds, groups, tags, addresses
+def _empty(name="mit-t2"):
+    d = tempfile.mkdtemp()
+    src = os.path.join(d, "blank.drawio")
+    subprocess.run([sys.executable, str(HERE / "make_blank_diagram.py"), "--empty",
+                    "--name", name, "--title", "t", "-o", src], check=True, capture_output=True)
+    return d, src
+
+
+def _geo(path, label):
+    import xml.etree.ElementTree as ET
+    o = next(o for o in ET.parse(path).getroot().iter("object") if o.get("label") == label)
+    g = o.find("mxCell/mxGeometry")
+    return tuple(float(g.get(k)) for k in ("x", "y", "width", "height"))
+
+
+def _inside(inner, outer):
+    return (outer[0] <= inner[0] and outer[1] <= inner[1] and
+            inner[0] + inner[2] <= outer[0] + outer[2] and inner[1] + inner[3] <= outer[1] + outer[3])
+
+
+def _lines_through_devices(path):
+    """(link, device) pairs where a link's drawn path crosses a device that is
+    not one of its ends: exit point, stored bends, entry point, sampled."""
+    import xml.etree.ElementTree as ET
+    root = ET.parse(path).getroot()
+    objs = {o.get("id"): o for o in root.iter("object")}
+    rect = lambda o: tuple(float(o.find("mxCell/mxGeometry").get(k)) for k in ("x", "y", "width", "height"))
+    devs = [o for o in objs.values() if o.get("kind") == "device"]
+    out = []
+    for l in (o for o in objs.values() if o.get("kind") == "link"):
+        st = dict(kv.split("=", 1) for kv in l.find("mxCell").get("style").split(";") if "=" in kv)
+        (ax, ay, aw, ah), (bx, by, bw, bh) = rect(objs[l.get("source")]), rect(objs[l.get("target")])
+        pts = [(ax + float(st["exitX"]) * aw, ay + float(st["exitY"]) * ah)]
+        pts += [(float(p.get("x")), float(p.get("y"))) for p in l.iter("mxPoint")]
+        pts.append((bx + float(st["entryX"]) * bw, by + float(st["entryY"]) * bh))
+        for d in devs:
+            if d.get("id") in (l.get("source"), l.get("target")):
+                continue
+            x, y, w, h = rect(d)
+            for (p, q) in zip(pts, pts[1:]):
+                n = int(max(abs(q[0] - p[0]), abs(q[1] - p[1])) // 3) + 1
+                if any(x + 2 < p[0] + (q[0] - p[0]) * i / n < x + w - 2 and
+                       y + 2 < p[1] + (q[1] - p[1]) * i / n < y + h - 2 for i in range(n + 1)):
+                    out.append((l.get("id"), d.get("label")))
+                    break
+    return out
+
+
+CLOUD = [
+    {"op": "add_location", "name": "ESnet", "shape": "cloud"},
+    {"op": "add_location", "name": "Lumen Cambridge 1", "in": "ESnet",
+     "address": "300 Bent Street, Cambridge, MA 02141"},
+    {"op": "add_device", "name": "bost-cr6", "role": "router", "in": "Lumen Cambridge 1"},
+    {"op": "add_location", "name": "MIT", "right_of": "ESnet"},
+    {"op": "add_device", "name": "border-1", "role": "border", "in": "MIT"},
+    {"op": "add_device", "name": "tor-1", "role": "switch", "in": "MIT"},
+]
+
+
+def test_cloud_holds_nested_pops_with_addresses():
+    """A provider network is a cloud holding PoPs, each with a street
+    address; nesting and address must reach Nautobot, and what is nested
+    must be drawn inside what holds it."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_location", "name": "32 Sixth Avenue", "in": "ESnet"},
+        {"op": "add_device", "name": "newy32aoa-cr6", "role": "router", "in": "32 Sixth Avenue"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _inside(_geo(out, "bost-cr6"), _geo(out, "Lumen Cambridge 1"))
+    assert _inside(_geo(out, "Lumen Cambridge 1"), _geo(out, "ESnet"))
+    assert _inside(_geo(out, "32 Sixth Avenue"), _geo(out, "ESnet"))
+    # two PoPs side by side, not stacked on one spot
+    assert llm_edit.overlaps(out) == set(), llm_edit.overlaps(out)
+    m = sync_nautobot.extract(out)
+    assert m["scope"] == "mit-t2"
+    locs = {l["name"]: l for l in m["locations"]}
+    pop = locs["Lumen Cambridge 1"]
+    assert pop["address"].startswith("300 Bent") and pop["parent"] == locs["ESnet"]["node_id"]
+    assert [l["name"] for l in m["locations"]].index("ESnet") < \
+        [l["name"] for l in m["locations"]].index("Lumen Cambridge 1"), "child before parent"
+    assert locs["ESnet"]["description"] == "provider network"
+
+
+def test_cluster_is_a_grid_inside_its_block():
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [{"op": "add_cluster", "name": "XRootD", "in": "MIT",
+                                  "count": 8, "prefix": "xrootd-", "role": "dtn",
+                                  "shape": "server"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    g = _geo(out, "XRootD")
+    rows = {_geo(out, "xrootd-%d" % i)[1] for i in range(1, 9)}
+    assert len(rows) == 2, "8 servers should be a 4x2 grid, got %d rows" % len(rows)
+    assert all(_inside(_geo(out, "xrootd-%d" % i), g) for i in range(1, 9))
+    assert _inside(g, _geo(out, "MIT"))
+    # the group sits below the switch, in the server tier
+    assert g[1] > _geo(out, "tor-1")[1]
+    devs = {x["name"]: x for x in sync_nautobot.extract(out)["devices"]}
+    grp = next(o.get("id") for o in _objs(out, "location") if o.get("label") == "XRootD")
+    assert devs["xrootd-3"]["location"] == grp
+    assert sum(1 for l in r.stdout.splitlines() if "xrootd" in l) <= 1, "per-member log noise"
+    # an uplink from the switch into the group is routed around the other
+    # shapes (with bends), which needs the group to count as the line's own
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(out, out2, [{"op": "add_link", "from": "tor-1", "to": "xrootd-*", "capacity": "100G"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    hits = _lines_through_devices(out2)
+    assert not hits, "uplinks cut through other servers: %s" % hits[:4]
+
+
+def test_tags_badges_highlight_and_legend():
+    """The SENSE badge on every data mover and the green ToR: a Nautobot tag
+    each, the badge explained in the legend, and all of it undoable."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_device", "names": ["xr-1", "xr-2"], "role": "dtn", "in": "MIT"},
+        {"op": "tag", "target": "xr-*", "tag": "SENSE SiteRM Agent", "color": "blue", "badge": True},
+        {"op": "tag", "target": "tor-1", "tag": "SENSE controlled", "color": "green",
+         "highlight": True}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    devs = {x["name"]: x for x in sync_nautobot.extract(out)["devices"]}
+    assert devs["xr-1"]["tags"] == ["SENSE SiteRM Agent"]
+    assert devs["tor-1"]["tags"] == ["SENSE controlled"]
+    assert "tags" not in devs["xr-1"]["attrs"], "tags leaked into device comments"
+    assert len(_objs(out, "badge")) == 2
+    xml = pathlib.Path(out).read_text()
+    assert "legend-tagt-sense-siterm-agent" in xml and "fillColor=#16a34a" in xml
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(out, out2, [{"op": "untag", "target": "xr-*", "tag": "SENSE SiteRM Agent"},
+                          {"op": "untag", "target": "tor-1", "tag": "SENSE controlled"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    xml = pathlib.Path(out2).read_text()
+    assert not _objs(out2, "badge") and "legend-tagt-sense" not in xml
+    assert "#16a34a" not in xml, "highlight not removed"
+    assert not any(x["tags"] for x in sync_nautobot.extract(out2)["devices"])
+
+
+def test_link_vlans_vrf_and_addresses_are_validated_and_extracted():
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_link", "from": "border-1", "to": "bost-cr6", "capacity": "100G",
+         "vlans": "2018, 2000", "vrf": "LHCONE", "a_ip": "18.0.255.1/30", "line": "dashed"},
+        {"op": "add_link", "from": "border-1", "to": "tor-1", "capacity": "100G", "vlans": "5000"},
+        {"op": "add_link", "from": "tor-1", "to": "bost-cr6", "capacity": "100G",
+         "a_ip": "18.0.255.x"}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "VLAN ids must be 1-4094" in r.stdout and "18.0.255.x" in r.stdout, r.stdout
+    links = sync_nautobot.extract(out)["links"]
+    assert len(links) == 1, "an invalid link was drawn anyway"
+    assert links[0]["vlans"] == [2000, 2018] and links[0]["vrf"] == "LHCONE"
+    assert links[0]["cables"][0]["a_ip"] == "18.0.255.1/30"
+    xml = pathlib.Path(out).read_text()
+    assert "100G · VLAN 2018,2000 · VRF LHCONE" in xml and "dashed=1" in xml
+
+
+def test_prefix_callout_is_validated_extracted_and_its_lines_are_not_links():
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_link", "from": "border-1", "to": "bost-cr6", "capacity": "100G"},
+        {"op": "add_prefixes", "title": "LHCONE Subnets advertised", "vrf": "LHCONE",
+         "prefixes": ["18.12.0.0/20", "2603:4000:c00::/48"], "from": ["link-1"]},
+        {"op": "add_prefixes", "prefixes": ["18.12.0.1/20"]}])
+    assert r.returncode == 0 and "bad prefix" in r.stdout, r.stdout + r.stderr
+    m = sync_nautobot.extract(out)
+    assert m["prefixes"] == [{"node_id": "prefixes-1", "title": "LHCONE Subnets advertised",
+                              "vrf": "LHCONE", "prefixes": ["18.12.0.0/20", "2603:4000:c00::/48"]}]
+    assert len(m["links"]) == 1, "the dotted callout line became a link"
+    assert len(_objs(out, "annotation")) == 1
+
+
+def test_notes_are_escaped_plain_text_and_never_synced():
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_note", "look": "text", "title": "Facility & racks",
+         "items": ["25,000 cores", "15 PB tape"],
+         "links": [{"text": "CRIC", "url": "http://wlcg-cric.cern.ch/"}]},
+        {"op": "add_note", "items": ["<img src=x onerror=alert(1)>"]},
+        {"op": "add_note", "links": ["javascript:alert(1)"]}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    notes = _objs(out, "note")
+    assert len(notes) == 1, "unsafe notes were drawn"
+    lbl = notes[0].get("label")
+    assert "Facility &amp; racks" in lbl and '<a href="http://wlcg-cric.cern.ch/">' in lbl
+    assert "drawing only" in r.stdout
+    assert sync_nautobot.extract(out)["notes"] == 1
+
+
+def test_staged_plan_builds_on_the_previous_stage():
+    """A big request is planned in stages; stage two refers to what stage one
+    drew and the lossless check spans all of them."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    import json
+    pf = out + ".plan.json"
+    pathlib.Path(pf).write_text(json.dumps([
+        {"edits": CLOUD, "done": False},
+        {"edits": [{"op": "add_link", "from": "border-1", "to": "bost-cr6", "capacity": "100G"}]}]))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out, "--json", out + ".j"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "verified" in r.stdout, r.stdout + r.stderr
+    assert len(sync_nautobot.extract(out)["links"]) == 1
+    assert json.loads(pathlib.Path(out + ".j").read_text())["stages"] == 2
+
+
+def test_resize_lines_and_whole_blocks():
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_link", "from": "border-1", "to": "tor-1", "capacity": "100G"},
+        {"op": "resize", "target": "link-1", "scale": 2},
+        {"op": "resize", "target": "MIT", "scale": 1.5, "contents": True}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    link = _objs(out, "link")[0]
+    assert "strokeWidth=4;" in link.find("mxCell").get("style"), "line not thicker"
+    assert _geo(out, "tor-1")[2] >= 104 * 1.5 - 1, "contents did not grow with the block"
+
+
+def test_overlap_check_is_exact():
+    """Devices in their own block are not overlaps (the vendored lint counts
+    them, so 21 'overlaps' on SC26 meant nothing); two devices on top of each
+    other are."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    assert _edit(src, out, CLOUD).returncode == 0
+    assert llm_edit.overlaps(out) == set()
+    import xml.etree.ElementTree as ET
+    t = ET.parse(out)
+    objs = {o.get("label"): o for o in t.getroot().iter("object")}
+    a, b = (objs[n].find("mxCell/mxGeometry") for n in ("border-1", "tor-1"))
+    for k in ("x", "y"):
+        b.set(k, a.get(k))
+    t.write(out)
+    assert llm_edit.overlaps(out) == {("border-1", "tor-1")}
+
+
+def test_mit_scenario_builds_cleanly():
+    """The MIT Tier-2 blueprint, as the model plans it in three stages: no
+    overlaps, lossless, and every Nautobot-bound fact extracted."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan",
+                        str(HERE.parent / "examples" / "mit-t2.plan.json"), "-o", out],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "not applied" not in r.stdout, r.stdout[-800:] + r.stderr
+    m = sync_nautobot.extract(out)
+    assert (len(m["locations"]), len(m["devices"]), len(m["links"])) == (6, 23, 14)
+    assert sum(len(p["prefixes"]) for p in m["prefixes"]) == 6
+    assert sum(1 for x in m["devices"] if x["tags"]) == 10 and m["notes"] == 2
+    # the legend gives way to everything drawn (settle), it never sits on it
+    import xml.etree.ElementTree as ET
+    root = ET.parse(out).getroot()
+    leg = next(c for c in root.iter("mxCell") if c.get("id") == "legend").find("mxGeometry")
+    lx, ly, lw, lh = (float(leg.get(k)) for k in ("x", "y", "width", "height"))
+    for o in root.iter("object"):
+        if o.get("kind") in ("location", "note", "prefixes") and not o.get("parent_location"):
+            x, y, w, h = (float(o.find("mxCell/mxGeometry").get(k)) for k in ("x", "y", "width", "height"))
+            assert not (x < lx + lw and lx < x + w and y < ly + lh and ly < y + h), \
+                "legend overlaps %s" % (o.get("title") or o.get("label"))
+
+
+def test_sync_is_scoped_to_its_drawing():
+    """Syncing a second drawing pruned SC26 rows: every device prune, port
+    prune and hop-cable purge was global. Each must see only its scope."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    assert "owned = mine(Device.objects.all())" in t
+    assert 'device__in=list(mine(Device.objects.all()))' in t, "interface prune not scoped"
+    assert "owned_l = list(mine(Location.objects.all()))" in t
+    hop = t.split("stale_cables = [")[1].split("\n\n")[0]
+    assert "if LEGACY else []" in hop, "hop cables pruned outside SC26"
+    assert "if LEGACY and not DRY else []" in t, "hop purge runs in other scopes or dry runs"
+    assert 'CAB = "" if LEGACY else SCOPE + ":"' in t
+    # writing needs a scope; a fixture named 'd' has none
+    p = tagged(MX % (shape("a", "A") + shape("b", "B", 200) + edge("e", "a", "b", "WC01")))
+    r = subprocess.run([sys.executable, str(HERE / "sync_nautobot.py"), "--drawio", p,
+                        "--apply"], capture_output=True, text=True)
+    assert r.returncode == 2 and "no scope" in r.stderr, r.stderr[-300:]
 
 
 # --------------------------------------------------------------- runner

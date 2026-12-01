@@ -2,8 +2,18 @@
 """
 sync_nautobot.py -- drawio tagged model -> Nautobot, idempotently.
 
-    sync_nautobot.py --drawio diagrams/topology.drawio --dry-run
-    sync_nautobot.py --drawio diagrams/topology.drawio --apply
+    sync_nautobot.py --drawio diagrams/sc26.drawio --dry-run
+    sync_nautobot.py --drawio diagrams/mit-t2.drawio --apply
+
+Scope
+-----
+Each drawing owns its own rows. The scope is the drawing's <diagram name>
+(sc26, mit-t2), stored on every row as custom field `drawio_diagram`; cables
+of a non-SC26 drawing carry it as a label prefix ('mit-t2:link-3/1') and
+circuits/prefixes as 'diagram=<scope>' in their description. A sync reads,
+writes and prunes ONLY its own scope: before this, syncing a second drawing
+would have pruned every SC26 device as "no longer in the drawing". SC26
+predates scoping, so its rows are the ones with no scope marker at all.
 
 How it talks to Nautobot
 ------------------------
@@ -47,12 +57,41 @@ import tag_drawio  # noqa: E402
 
 
 # ----------------------------------------------------------------- extraction
+LEGACY_SCOPE = "sc26"
+SAFE_SCOPE = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
+# a circuit id the tool drew (attribute, not label text): same charset the
+# editor accepts. Poster labels still only yield WCnn.
+SAFE_CID = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{1,31}$")
+
+
+def scope_of(path):
+    """The drawing's scope: its first <diagram name>, or None if that is not
+    a safe scope (main() then refuses to write without --scope)."""
+    import xml.etree.ElementTree as ET
+    d = ET.parse(path).getroot().find("diagram")
+    name = d.get("name") if d is not None else None
+    return name if SAFE_SCOPE.match(name or "") else None
+
+
+def vids(spec):
+    """'2018,2000' / '3000-3010' -> VLAN ids (None if malformed)."""
+    out = []
+    for part in re.split(r"\s*,\s*", str(spec or "").strip()):
+        m = re.fullmatch(r"(\d{1,4})(?:\s*-\s*(\d{1,4}))?", part)
+        if not m:
+            return None
+        out += range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)
+    return sorted(set(out))
+
+
 def extract(path):
     """Tagged drawio -> a small, explicit model. No inference beyond labels."""
     model = tag_drawio.read(path)
     circuits = {}
     hosts = []
     locations = []
+    prefixes = []
+    notes = 0
 
     for t in model["tagged"]:
         meta = t["meta"]
@@ -62,7 +101,9 @@ def extract(path):
             # whole run with IndexError
             parts = (t["label"] or "").split()
             cid = meta.get("circuit") or (parts[0] if parts else None)
-            if not re.fullmatch(r"WC\d{2}", cid or ""):
+            drawn = meta.get("kind") == "circuit" and meta.get("capacity") and \
+                SAFE_CID.match(meta.get("circuit") or "")
+            if not (re.fullmatch(r"WC\d{2}", cid or "") or drawn):
                 continue
             c = circuits.setdefault(cid, {
                 "cid": cid, "capacity": None, "provider": None,
@@ -121,7 +162,23 @@ def extract(path):
             name = meta.get("site") or t["label"]
             if name:
                 locations.append({"name": name.strip(),
-                                  "node_id": t["id"]})
+                                  "node_id": t["id"],
+                                  "parent": meta.get("parent_location"),
+                                  "address": meta.get("address") or "",
+                                  "description": meta.get("description") or (
+                                      "provider network" if meta.get("shape") == "cloud" else
+                                      "device group" if meta.get("shape") in ("group", "dashed")
+                                      else "")})
+            continue
+
+        if meta.get("kind") == "prefixes":
+            prefixes.append({"node_id": t["id"], "title": meta.get("title") or "",
+                             "vrf": meta.get("vrf"),
+                             "prefixes": [p for p in (meta.get("prefixes") or "").split(",") if p]})
+            continue
+
+        if meta.get("kind") == "note":
+            notes += 1
             continue
 
         if meta.get("kind") == "subrange":
@@ -189,8 +246,13 @@ def extract(path):
         if len(c["hops"]) == 1 and all(n in kinds for n in c["hops"][0]):
             c["ends"] = [{"node_id": n, "kind": kinds[n]} for n in c["hops"][0]]
 
+    # parents before children: Nautobot needs a parent row to point at
+    by_id = {l["node_id"]: l for l in locations}
+    depth = lambda l: 0 if l["parent"] not in by_id else 1 + depth(by_id[l["parent"]])
+    locations.sort(key=depth)
     return {"circuits": keep, "hosts": hosts, "locations": locations,
-            "devices": devices, "links": links,
+            "devices": devices, "links": links, "prefixes": prefixes,
+            "notes": notes, "scope": scope_of(path),
             "dropped_ids": dropped,
             "untagged_edges": model["untagged_edges"]}
 
@@ -201,7 +263,9 @@ IFACE_TYPE = {"10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
 # attributes that become Device fields; everything else lands in comments
 DEVICE_FIELDS = {"model", "manufacturer", "platform", "serial", "asset_tag", "status"}
 OWNED = {"id", "label", "kind", "role", "location", "source", "target", "capacity",
-         "count", "a_ports", "b_ports", "near", "port_sides", "icon"}
+         "count", "a_ports", "b_ports", "near", "port_sides", "icon",
+         # drawing-only or synced through their own Nautobot fields
+         "tags", "highlight", "tooltip", "weight", "line"}
 
 
 def extract_inventory(path):
@@ -215,6 +279,7 @@ def extract_inventory(path):
     objs = list(ET.parse(path).getroot().iter("object"))
     devices = [{"node_id": o.get("id"), "name": (o.get("label") or "").strip(),
                 "role": o.get("role") or "device", "location": o.get("location"),
+                "tags": sorted(t for t in (o.get("tags") or "").split(",") if t),
                 "attrs": {k: v for k, v in sorted(o.attrib.items()) if k not in OWNED}}
                for o in objs if o.get("kind") == "device"]
     names = {d["node_id"]: d["name"] for d in devices}
@@ -244,8 +309,16 @@ def extract_inventory(path):
                 ends.append(name)
             cables.append({"label": "%s/%d" % (o.get("id"), i + 1),
                            "a_iface": ends[0], "b_iface": ends[1]})
+        # addresses go on the first member of a bundle: that is the only
+        # one the drawing can mean
+        if o.get("a_ip"):
+            cables[0]["a_ip"] = o.get("a_ip")
+        if o.get("b_ip"):
+            cables[0]["b_ip"] = o.get("b_ip")
         links.append({"link_id": o.get("id"), "a": a, "b": b, "capacity": cap,
-                      "type": IFACE_TYPE.get(cap, "other"), "cables": cables})
+                      "type": IFACE_TYPE.get(cap, "other"), "cables": cables,
+                      "vlans": vids(o.get("vlans")) or [] if o.get("vlans") else [],
+                      "vrf": o.get("vrf")})
     # drawn ports are interfaces even with nothing plugged in. A port a link
     # uses takes the link's type, or the two writes would flip it every run
     # and the no-op check would never pass.
@@ -254,7 +327,7 @@ def extract_inventory(path):
         for c in l["cables"]:
             cabled[(l["a"], c["a_iface"])] = cabled[(l["b"], c["b_iface"])] = l["type"]
     for d in devices:
-        d["ports"] = [{"name": (o.get("label") or "").strip(),
+        d["ports"] = [{"name": (o.get("label") or "").strip(), "ip": o.get("ip"),
                        "type": cabled.get((d["node_id"], (o.get("label") or "").strip()),
                                           IFACE_TYPE.get(o.get("speed"), "other"))}
                       for o in objs if o.get("kind") == "port"
@@ -283,7 +356,33 @@ ctype, _ = CircuitType.objects.get_or_create(name="WAN Wave")
 dt = DeviceType.objects.first()
 role_r = Role.objects.get(name="Router")
 role_e = Role.objects.get(name="Endpoint")
-loc = Location.objects.get(name="SCinet NOC")
+# only the poster's multi-hop circuits use it; a drawing without the NOC
+# must not fail here
+loc = Location.objects.filter(name="SCinet NOC").first()
+
+# ---- scope: this drawing's rows, and only those
+from django.db.models import Q
+SCOPE = PAYLOAD["scope"]
+LEGACY = SCOPE == PAYLOAD["legacy_scope"]
+CAB = "" if LEGACY else SCOPE + ":"
+MARK = "managed-by=drawio-pipeline"
+DMARK = MARK if LEGACY else "%s diagram=%s" % (MARK, SCOPE)
+
+def mine(qs):
+    # rows of this drawing: tagged with its scope, or (SC26, which predates
+    # scoping) drawing-owned with no scope at all
+    q = Q(_custom_field_data__drawio_diagram=SCOPE)
+    if LEGACY:
+        q |= Q(_custom_field_data__has_key="drawio_id") & ~Q(_custom_field_data__has_key="drawio_diagram")
+    return qs.filter(q)
+
+def ours(desc):
+    # a description-marked row (circuit, prefix, IP) of this drawing
+    desc = desc or ""
+    if MARK not in desc:
+        return False
+    m = re.search(r"(?:^| )diagram=([a-z0-9-]+)", desc)
+    return (m.group(1) == SCOPE) if m else LEGACY
 
 prov_cache = {}
 def provider(name):
@@ -303,14 +402,19 @@ from nautobot.dcim.models import LocationType, Manufacturer, Platform
 from nautobot.dcim.models.cables import CableToCableTermination
 from nautobot.circuits.models import CircuitTermination
 if not DRY:
-    cf, _ = CustomField.objects.get_or_create(
-        key="drawio_id", defaults={"label": "drawio id", "type": "text",
-                                   "description": "id of the shape in diagrams/sc26.drawio"})
-    for m in (Location, Device):
-        cf.content_types.add(ContentType.objects.get_for_model(m))
+    for key, label, desc in (
+            ("drawio_id", "drawio id", "id of the shape in its diagrams/*.drawio"),
+            ("drawio_diagram", "drawio diagram", "which drawing owns this row (its scope)")):
+        cf, _ = CustomField.objects.get_or_create(
+            key=key, defaults={"label": label, "type": "text", "description": desc})
+        for m in (Location, Device):
+            cf.content_types.add(ContentType.objects.get_for_model(m))
 
 def by_drawio(model, node_id):
-    return model.objects.filter(_custom_field_data__drawio_id=node_id).first()
+    return mine(model.objects.filter(_custom_field_data__drawio_id=node_id)).first()
+
+def cfd_of(obj, node_id):
+    return dict(obj._custom_field_data or {}, drawio_id=node_id, drawio_diagram=SCOPE)
 
 def save(obj, created, fields):
     # set fields, save only if something differs; count what happened
@@ -332,15 +436,35 @@ if not DRY:
     # every circuit end was refused ("may not associate to locations of type")
     for m in (Device, CircuitTermination):
         site_t.content_types.add(ContentType.objects.get_for_model(m))
+# a block inside a block (a PoP in the ESnet cloud, a server group in a
+# site) is an Area under its Site: Nautobot refuses a Site with a parent
+area_t = LocationType.objects.filter(name="Area").first()
+if area_t is None and not DRY:
+    area_t = LocationType.objects.create(name="Area", parent=site_t, nestable=True,
+                                         description=MARK)
+if not DRY:
+    for m in (Device, CircuitTermination):
+        area_t.content_types.add(ContentType.objects.get_for_model(m))
 locmap = {}
 for L in PAYLOAD.get("locations") or []:
-    obj = by_drawio(Location, L["node_id"]) or Location.objects.filter(name=L["name"]).first()
-    created = obj is None
-    if created:
-        obj = Location(location_type=site_t, status=st)
-    cfd = dict(obj._custom_field_data or {}, drawio_id=L["node_id"])
-    save(obj, created, {"name": L["name"], "_custom_field_data": cfd})
-    locmap[L["node_id"]] = obj
+    try:
+        if L.get("parent") and L["parent"] not in locmap:
+            raise ValueError("its enclosing block did not sync")
+        parent = locmap.get(L.get("parent"))
+        # adopt a hand-made location of the same name only if no drawing owns it
+        obj = by_drawio(Location, L["node_id"]) or Location.objects.filter(
+            name=L["name"], parent=parent).exclude(_custom_field_data__has_key="drawio_id").first()
+        created = obj is None
+        if created:
+            obj = Location(status=st)
+        save(obj, created, {"name": L["name"], "parent": parent,
+                            "location_type": area_t if parent is not None else site_t,
+                            "physical_address": L.get("address") or "",
+                            "description": (L.get("description") or "")[:200],
+                            "_custom_field_data": cfd_of(obj, L["node_id"])})
+        locmap[L["node_id"]] = obj
+    except Exception as e:
+        OUT["errors"].append("location %s: %s" % (L["name"], str(e)[:160]))
 OUT["locations"] = len(locmap)
 
 # ---- devices (kind=device)
@@ -360,6 +484,38 @@ def dtype_for(mfr_name, model):
         mfr, _ = Manufacturer.objects.get_or_create(name=mfr_name)
         dt_cache[key], _ = DeviceType.objects.get_or_create(manufacturer=mfr, model=model)
     return dt_cache[key]
+
+# ---- tags: what the drawing marks a device with (badges, highlights)
+from nautobot.extras.models import Tag
+tag_cache = {}
+def tag_for(name):
+    if name not in tag_cache:
+        t = Tag.objects.filter(name=name).first()
+        if t is None:
+            if DRY:
+                note("created")
+                return None
+            t = Tag.objects.create(name=name, description=MARK)
+            note("created")
+        if not DRY:
+            t.content_types.add(ContentType.objects.get_for_model(Device))
+        tag_cache[name] = t
+    return tag_cache[name]
+
+def set_tags(dev, names):
+    # only tags this pipeline made are taken away; a hand-added tag stays
+    want = [t for t in (tag_for(n) for n in names) if t is not None]
+    if DRY or dev.pk is None:
+        return
+    have = set(dev.tags.all())
+    add = [t for t in want if t not in have]
+    drop = [t for t in have if MARK in (t.description or "") and t not in want]
+    if add:
+        dev.tags.add(*add)
+    if drop:
+        dev.tags.remove(*drop)
+    if add or drop:
+        note("updated")
 
 devmap = {}
 for d in PAYLOAD.get("devices") or []:
@@ -386,9 +542,10 @@ for d in PAYLOAD.get("devices") or []:
         created = obj is None
         if created:
             obj = Device()
-        fields["_custom_field_data"] = dict(obj._custom_field_data or {}, drawio_id=d["node_id"])
+        fields["_custom_field_data"] = cfd_of(obj, d["node_id"])
         save(obj, created, fields)
         devmap[d["node_id"]] = obj
+        set_tags(obj, d.get("tags") or [])
     except Exception as e:
         OUT["errors"].append("device %s: %s" % (d["name"], str(e)[:160]))
 
@@ -435,6 +592,87 @@ def cable(label, a, b):
     cab.save()
     note("created")
 
+# ---- VLANs a link trunks, the VRF it belongs to, addresses on its ends
+from nautobot.ipam.models import VLAN, VLANGroup, VRF, Prefix, IPAddress, Namespace
+ns = Namespace.objects.get(name="Global")
+link_group = None
+def link_vlan(vid):
+    global link_group
+    if link_group is None:
+        link_group = VLANGroup.objects.filter(name="%s links" % SCOPE.upper()).first()
+        if link_group is None:
+            if DRY:
+                note("created")
+                return None
+            link_group = VLANGroup.objects.create(name="%s links" % SCOPE.upper(),
+                                                  description=DMARK)
+            note("created")
+    v = VLAN.objects.filter(vid=vid, vlan_group=link_group).first()
+    if v is None and not DRY:
+        v = VLAN.objects.create(vid=vid, vlan_group=link_group, name="VLAN %d" % vid,
+                                status=st, description=DMARK)
+        note("created")
+    return v
+
+vrf_cache = {}
+def vrf_for(name):
+    if not name:
+        return None
+    if name not in vrf_cache:
+        v = VRF.objects.filter(name=name, namespace=ns).first()
+        if v is None and not DRY:
+            v = VRF.objects.create(name=name, namespace=ns, description=MARK)
+            note("created")
+        vrf_cache[name] = v
+    return vrf_cache[name]
+
+def trunk(i, vlans, vrf):
+    # make an interface carry exactly the drawn VLANs (tagged) and VRF
+    if DRY or i is None:
+        return
+    want = [v for v in (link_vlan(x) for x in vlans) if v is not None]
+    mode = "tagged" if want else None
+    v = vrf_for(vrf)
+    changed = False
+    if (i.mode or None) != mode or (i.vrf_id != (v.pk if v else None)):
+        i.mode = mode or ""
+        i.vrf = v
+        if not want:
+            i.tagged_vlans.clear()
+        i.validated_save()
+        changed = True
+    if want and set(i.tagged_vlans.all()) != set(want):
+        i.tagged_vlans.set(want)
+        changed = True
+    if changed:
+        note("updated")
+
+want_ips, want_parents = set(), set()
+def address(i, cidr):
+    # put one address on an interface. Nautobot wants a parent prefix for
+    # every address; the drawing's /len decides it (derived, marked so)
+    import ipaddress as _ip
+    net = _ip.ip_interface(cidr)
+    want_ips.add(str(net))
+    want_parents.add(str(net.network))
+    if DRY or i is None:
+        return
+    if not Prefix.objects.filter(namespace=ns, network=str(net.network.network_address),
+                                 prefix_length=net.network.prefixlen).exists() and \
+            not Prefix.objects.net_contains_or_equals(str(net.network)).filter(namespace=ns).exists():
+        Prefix.objects.create(prefix=str(net.network), namespace=ns, status=st, type="network",
+                              description="derived from %s %s" % (cidr, DMARK))
+        note("created")
+    ip = IPAddress.objects.filter(host=str(net.ip), mask_length=net.network.prefixlen,
+                                  parent__namespace=ns).first()
+    if ip is None:
+        ip = IPAddress(address=str(net), namespace=ns, status=st, description=DMARK)
+        ip.validated_save()
+        note("created")
+    if not i.ip_addresses.filter(pk=ip.pk).exists():
+        i.add_ip_addresses(ip)
+        note("updated")
+
 want_cables, want_ifaces = set(), set()
 for d in PAYLOAD.get("devices") or []:
     dev = devmap.get(d["node_id"])
@@ -443,7 +681,9 @@ for d in PAYLOAD.get("devices") or []:
     for p in d.get("ports") or []:
         want_ifaces.add((dev.pk, p["name"]))
         try:
-            iface(dev, p["name"], p["type"])
+            i = iface(dev, p["name"], p["type"])
+            if p.get("ip"):
+                address(i, p["ip"])
         except Exception as e:
             OUT["errors"].append("port %s:%s: %s" % (d["name"], p["name"], str(e)[:120]))
 for l in PAYLOAD.get("links") or []:
@@ -452,16 +692,55 @@ for l in PAYLOAD.get("links") or []:
         OUT["errors"].append("link %s: an end device was not synced" % l["link_id"])
         continue
     for c in l["cables"]:
-        want_cables.add(c["label"])
+        want_cables.add(CAB + c["label"])
         want_ifaces.update({(da.pk, c["a_iface"]), (db.pk, c["b_iface"])})
         try:
             ia, ib = iface(da, c["a_iface"], l["type"]), iface(db, c["b_iface"], l["type"])
             if ia is not None and ib is not None:
-                cable(c["label"], ia, ib)
+                cable(CAB + c["label"], ia, ib)
             elif DRY:
                 note("created")
+            for i in (ia, ib):
+                trunk(i, l.get("vlans") or [], l.get("vrf"))
+            if c.get("a_ip"):
+                address(ia, c["a_ip"])
+            if c.get("b_ip"):
+                address(ib, c["b_ip"])
         except Exception as e:
-            OUT["errors"].append("cable %s: %s" % (c["label"], str(e)[:160]))
+            OUT["errors"].append("cable %s: %s" % (CAB + c["label"], str(e)[:160]))
+
+# ---- prefixes a drawing announces (its callout boxes)
+want_prefixes = set()
+for box in PAYLOAD.get("prefixes") or []:
+    v = vrf_for(box.get("vrf"))
+    for pfx in box["prefixes"]:
+        want_prefixes.add(pfx)
+        try:
+            import ipaddress as _ip
+            net = _ip.ip_network(pfx)
+            p = Prefix.objects.filter(namespace=ns, network=str(net.network_address),
+                                      prefix_length=net.prefixlen).first()
+            desc = ("%s %s" % (box.get("title") or "", DMARK)).strip()[:200]
+            if p is None:
+                if DRY:
+                    note("created")
+                    continue
+                p = Prefix(prefix=pfx, namespace=ns, status=st, type="network", description=desc)
+                p.validated_save()
+                note("created")
+            elif MARK not in (p.description or ""):
+                # someone made this prefix by hand: leave it theirs
+                OUT.setdefault("notes", []).append("prefix %s exists and is not managed; left as is" % pfx)
+                continue
+            elif p.description != desc and not DRY:
+                p.description = desc
+                p.validated_save()
+                note("updated")
+            if v is not None and not DRY and not p.vrfs.filter(pk=v.pk).exists():
+                v.add_prefix(p) if hasattr(v, "add_prefix") else p.vrfs.add(v)
+                note("updated")
+        except Exception as e:
+            OUT["errors"].append("prefix %s: %s" % (pfx, str(e)[:160]))
 
 # ---- circuits
 for c in PAYLOAD["circuits"]:
@@ -490,7 +769,7 @@ for c in PAYLOAD["circuits"]:
         # ownership marker: the pruner must never delete a row it did not
         # create. Without this, deleting a circuit from the drawing removed
         # hand-made Nautobot rows that merely shared the WCnn naming shape.
-        desc.append("managed-by=drawio-pipeline")
+        desc.append(DMARK)
         body["description"] = " ".join(desc)[:220]
 
         if DRY:
@@ -520,37 +799,50 @@ for c in PAYLOAD["circuits"]:
             save(t, created, {"location": L})
             if dev is not None:
                 # a circuit that ends on a device is cabled to a port on it
-                want_cables.add("%s term%s" % (c["cid"], side))
+                want_cables.add("%s%s term%s" % (CAB, c["cid"], side))
                 want_ifaces.add((dev.pk, c["cid"].lower()))
                 i = iface(dev, c["cid"].lower(), PAYLOAD["iface_type"].get(c.get("capacity"), "other"))
-                cable("%s term%s" % (c["cid"], side), i, t)
+                cable("%s%s term%s" % (CAB, c["cid"], side), i, t)
             elif t.cable_id if hasattr(t, "cable_id") else getattr(t, "cable", None):
                 t.cable.delete()
     except Exception as e:
         OUT["errors"].append("%s terminations: %s" % (c["cid"], str(e)[:160]))
 
 # ---- VLANs as first-class objects
-from nautobot.ipam.models import VLAN, VLANGroup
 # one group per circuit: drawio encodes a sub-range as a span, and Nautobot
 # needs one row per VLAN id to be queryable
+def vids(spec):
+    # '3000-3010' (a poster sub-range) or '2018,2000' (a list the editor
+    # validated); None for anything else, which is reported, not guessed
+    out = []
+    for part in re.split(r"\\s*,\\s*", str(spec or "").strip()):
+        m = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", part)
+        if not m:
+            return None
+        out += range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)
+    return sorted(set(out))
+
+def gname_of(cid):
+    return ("SC26 %s" if LEGACY else SCOPE.upper() + " %s") % cid
+
 vgroup_cache = {}
 created_vlans = 0
 for c in PAYLOAD["circuits"]:
     for sr in (c.get("subranges") or []):
         spec = sr.get("vlans") or ""
-        m = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", spec)
-        if not m:
+        ids = vids(spec)
+        if ids is None:
+            OUT["errors"].append("%s: unreadable VLANs %r" % (sr.get("sub"), spec))
             continue
-        lo = int(m.group(1)); hi = int(m.group(2) or m.group(1))
-        if hi - lo > 200:      # sanity: refuse absurd spans from a bad parse
+        if len(ids) > 201:      # sanity: refuse absurd spans from a bad parse
             OUT.setdefault("errors", []).append(
-                "%s: refusing span %s (%d ids)" % (sr.get("sub"), spec, hi - lo))
+                "%s: refusing span %s (%d ids)" % (sr.get("sub"), spec, len(ids)))
             continue
-        gname = "SC26 %s" % c["cid"]
+        gname = gname_of(c["cid"])
         if gname not in vgroup_cache:
             g, _ = VLANGroup.objects.get_or_create(name=gname)
             vgroup_cache[gname] = g
-        for vid in range(lo, hi + 1):
+        for vid in ids:
             if DRY:
                 note("updated" if VLAN.objects.filter(vid=vid, vlan_group=vgroup_cache[gname]).exists() else "created")
                 continue
@@ -572,16 +864,13 @@ pruned_vlans = 0
 if not DRY:
     wanted = {}
     for c in PAYLOAD["circuits"]:
-        gname = "SC26 %s" % c["cid"]
+        gname = gname_of(c["cid"])
         ids = set()
         for sr in (c.get("subranges") or []):
-            m = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", sr.get("vlans") or "")
-            if not m:
+            got = vids(sr.get("vlans") or "")
+            if got is None or len(got) > 201:
                 continue
-            lo = int(m.group(1)); hi = int(m.group(2) or m.group(1))
-            if hi - lo > 200:
-                continue
-            ids.update(range(lo, hi + 1))
+            ids.update(got)
         wanted[gname] = ids
     for gname, ids in wanted.items():
         g = VLANGroup.objects.filter(name=gname).first()
@@ -609,17 +898,19 @@ if not DRY:
     # cable labels are already a precise ownership signal ('WCnn hopN' is a
     # pattern this pipeline defines and nothing else produces), so no extra
     # marker is needed here
+    # hop cables are the SC26 poster's; another drawing has none and must
+    # not read that as "all of them are stale"
     stale_cables = [cab for cab in Cable.objects.filter(label__contains=" hop")
                     if re.fullmatch(r"WC[0-9]{2} hop[0-9]+", cab.label or "")
-                    and cab.label not in want_hops]
+                    and cab.label not in want_hops] if LEGACY else []
     for cab in stale_cables:
         cab.delete()
         pruned_cables += 1
     # only our own rows: never prune something a human made
-    managed = Circuit.objects.filter(
-        description__contains="managed-by=drawio-pipeline")
+    managed = [c for c in Circuit.objects.filter(description__contains=MARK)
+               if ours(c.description)]
     stale_circuits = [c for c in managed if c.cid not in want_cids]
-    total_managed = managed.count()
+    total_managed = len(managed)
     if (stale_circuits and total_managed
             and len(stale_circuits) > max(3, total_managed * 0.1)
             and not PAYLOAD.get("allow_bulk_prune")):
@@ -669,13 +960,20 @@ valid = {"%s hop%d" % (c["cid"], i)
          for c in PAYLOAD["circuits"] if not c.get("ends")
          for i in range(len(c.get("hops") or []))}
 stale = [cab for cab in Cable.objects.filter(label__contains=" hop")
-         if cab.label not in valid and _re.fullmatch(r"WC[0-9]{2} hop[0-9]+", cab.label or "")]
+         if cab.label not in valid and _re.fullmatch(r"WC[0-9]{2} hop[0-9]+", cab.label or "")] \
+    if LEGACY and not DRY else []
 for cab in stale:
     cab.delete()
 if stale:
     OUT["purged"] = len(stale)
 for c in PAYLOAD["circuits"]:
     if c.get("ends"):
+        continue
+    if not LEGACY:
+        # a circuit the editor draws has two ends; multi-hop circuits are a
+        # poster construct with no scope-aware cable labels
+        OUT["errors"].append("%s: multi-hop circuits are only supported on the SC26 poster"
+                             % c["cid"])
         continue
     # per-circuit index: a global enumerate() made labels advance every run
     # (WC01 hop1, then hop2...) so re-runs created new cables instead of
@@ -717,25 +1015,70 @@ for c in PAYLOAD["circuits"]:
 # ---- prune what the drawing no longer has: link cables, ports, devices
 # Scoped to rows this pipeline owns: cables labelled 'link-N/i' or 'WCnn termX',
 # interfaces it created, and devices carrying a drawio_id.
-pruned = {"devices": 0, "cables": 0, "interfaces": 0}
+CABLE_RE = r"^%s(link-[0-9]+/[0-9]+|[A-Za-z][A-Za-z0-9_.-]* term[AZ])$" % re.escape(CAB)
+def guarded(what, stale, total):
+    # deleting more than 10% of a kind of managed row needs saying so
+    if len(stale) > max(3, total * 0.1) and not PAYLOAD.get("allow_bulk_prune"):
+        OUT["errors"].append("refusing to delete %d of %d drawing-owned %s; pass "
+                             "--allow-bulk-prune if this is intended" % (len(stale), total, what))
+        return []
+    return stale
+
+pruned = {"devices": 0, "cables": 0, "interfaces": 0, "locations": 0,
+          "prefixes": 0, "ips": 0, "vlans": 0}
 if not DRY and not OUT["errors"]:
-    for cab in Cable.objects.filter(label__regex=r"^(link-[0-9]+/[0-9]+|WC[0-9]+ term[AZ])$"):
+    for cab in Cable.objects.filter(label__regex=CABLE_RE):
         if cab.label not in want_cables:
             cab.delete()
             pruned["cables"] += 1
-    owned = Device.objects.filter(_custom_field_data__has_key="drawio_id")
+    owned = mine(Device.objects.all())
     stale = [d for d in owned if d._custom_field_data.get("drawio_id") not in devmap]
-    if len(stale) > max(3, owned.count() * 0.1) and not PAYLOAD.get("allow_bulk_prune"):
-        OUT["errors"].append("refusing to delete %d of %d drawing-owned devices; pass "
-                             "--allow-bulk-prune if this is intended" % (len(stale), owned.count()))
-    else:
-        for d in stale:
-            d.delete()
-            pruned["devices"] += 1
-    for i in Interface.objects.filter(description="managed-by=drawio-pipeline"):
+    for d in guarded("devices", stale, owned.count()):
+        d.delete()
+        pruned["devices"] += 1
+    # NOTE: this once ran over every managed interface in Nautobot, so the
+    # first sync of a second drawing deleted 82 SC26 ports. Only interfaces
+    # on this drawing's devices are candidates.
+    for i in Interface.objects.filter(description="managed-by=drawio-pipeline",
+                                      device__in=list(mine(Device.objects.all()))):
         if (i.device_id, i.name) not in want_ifaces:
             i.delete()
             pruned["interfaces"] += 1
+    if not LEGACY or locmap:
+        # children before parents; a location still holding someone else's
+        # rows is reported, not forced
+        owned_l = list(mine(Location.objects.all()))
+        stale_l = [L for L in owned_l if L._custom_field_data.get("drawio_id") not in locmap]
+        for L in sorted(guarded("locations", stale_l, len(owned_l)),
+                        key=lambda L: -len(L.ancestors()) if hasattr(L, "ancestors") else 0):
+            try:
+                L.delete()
+                pruned["locations"] += 1
+            except Exception as e:
+                OUT["errors"].append("could not remove location %s: %s" % (L.name, str(e)[:120]))
+    for ip in IPAddress.objects.filter(description__contains=MARK):
+        if ours(ip.description) and "%s/%d" % (ip.host, ip.mask_length) not in want_ips:
+            ip.delete()
+            pruned["ips"] += 1
+    # prefixes: callouts and the parents derived for drawn addresses, after
+    # the addresses themselves are gone
+    keep = want_prefixes | want_parents
+    owned_p = [p for p in Prefix.objects.filter(namespace=ns, description__contains=MARK)
+               if ours(p.description)]
+    stale_p = [p for p in owned_p if "%s/%d" % (p.network, p.prefix_length) not in keep]
+    for p in guarded("prefixes", stale_p, len(owned_p)):
+        try:
+            p.delete()
+            pruned["prefixes"] += 1
+        except Exception as e:
+            OUT["errors"].append("could not remove prefix %s: %s" % (p, str(e)[:120]))
+    if link_group is None:
+        link_group = VLANGroup.objects.filter(name="%s links" % SCOPE.upper()).first()
+    if link_group is not None:
+        want_v = {v for l in PAYLOAD.get("links") or [] for v in l.get("vlans") or []}
+        stale_v = VLAN.objects.filter(vlan_group=link_group).exclude(vid__in=want_v)
+        pruned["vlans"] = stale_v.count()
+        stale_v.delete()
 OUT["pruned"] = pruned
 
 # ---- read back what Nautobot now holds, for the PR comment
@@ -746,24 +1089,42 @@ def end_name(t):
         ct = t.circuit_termination
         return "%s/%s" % (ct.circuit.cid, ct.term_side)
     return "?"
+def ips_of(dev):
+    return sorted("%s %s/%d" % (i.name, a.host, a.mask_length)
+                  for i in dev.interfaces.all() for a in i.ip_addresses.all())
+
+my_locs = mine(Location.objects.all()).select_related("parent").order_by("name")
 OUT["state"] = {
-    "locations": sorted(Location.objects.values_list("name", flat=True)),
+    "scope": SCOPE,
+    "locations": [{"name": L.name, "parent": L.parent.name if L.parent_id else None,
+                   "address": L.physical_address, "description": L.description}
+                  for L in my_locs],
     "devices": [{"name": d.name, "role": d.role.name, "location": d.location.name,
                  "type": "%s %s" % (d.device_type.manufacturer.name, d.device_type.model),
-                 "ports": d.interfaces.count()}
-                for d in Device.objects.filter(_custom_field_data__has_key="drawio_id")
+                 "ports": d.interfaces.count(),
+                 "tags": sorted(t.name for t in d.tags.all()),
+                 "ips": ips_of(d),
+                 "vlans": sorted({v.vid for i in d.interfaces.all() for v in i.tagged_vlans.all()}),
+                 "vrfs": sorted({i.vrf.name for i in d.interfaces.all() if i.vrf_id})}
+                for d in mine(Device.objects.all())
                 .select_related("role", "location", "device_type__manufacturer").order_by("name")],
     "cables": sorted([{"label": c.label, **{t.cable_end: end_name(t) for t in
                        CableToCableTermination.objects.filter(cable=c)
                        .select_related("interface__device", "circuit_termination__circuit")}}
-                      for c in Cable.objects.filter(
-                          label__regex=r"^(link-[0-9]+/[0-9]+|WC[0-9]+ term[AZ])$")],
+                      for c in Cable.objects.filter(label__regex=CABLE_RE)],
                      key=lambda x: x["label"]),
     "circuits": [{"cid": c.cid, "provider": c.provider.name,
                   "ends": {t.term_side: t.location.name if t.location else None
                            for t in c.circuit_terminations.all()}}
-                 for c in Circuit.objects.filter(
-                     description__contains="managed-by=drawio-pipeline").order_by("cid")],
+                 for c in Circuit.objects.filter(description__contains=MARK).order_by("cid")
+                 if ours(c.description)],
+    "prefixes": [{"prefix": "%s/%d" % (p.network, p.prefix_length),
+                  "vrfs": sorted(v.name for v in p.vrfs.all()),
+                  "description": p.description}
+                 for p in Prefix.objects.filter(namespace=ns, description__contains=MARK)
+                 .order_by("ip_version", "network") if ours(p.description)],
+    "vlans": [{"vid": v.vid, "group": v.vlan_group.name if v.vlan_group_id else None}
+              for v in VLAN.objects.filter(vlan_group__name="%s links" % SCOPE.upper()).order_by("vid")],
 }
 
 print("RESULT=" + json.dumps(OUT))
@@ -840,6 +1201,8 @@ def main(argv=None):
     ap.add_argument("--json", help="write extracted model here")
     ap.add_argument("--result", help="write the apply result, including what "
                                      "Nautobot holds afterwards, here")
+    ap.add_argument("--scope", help="which drawing's rows to write and prune; "
+                                    "default: the drawing's <diagram name>")
     a = ap.parse_args(argv)
 
     if not (a.dry_run or a.apply):
@@ -865,10 +1228,21 @@ def main(argv=None):
     if extracted.get("dropped_ids"):
         print("  dropped (in text but not on the graph): %s"
               % ", ".join(extracted["dropped_ids"]))
+    scope = a.scope or extracted["scope"]
+    print("  scope: %s | prefixes: %d | tagged devices: %d | notes (drawing only): %d"
+          % (scope, sum(len(p["prefixes"]) for p in extracted["prefixes"]),
+             sum(1 for d in extracted["devices"] if d["tags"]), extracted["notes"]))
+    if scope is not None and not SAFE_SCOPE.match(scope):
+        ap.error("bad --scope %r" % scope)
 
     if a.skip_cluster:
         print("  skipped cluster (--skip-cluster)")
         return 0
+    if scope is None:
+        # writing without a scope would let this drawing prune another's rows
+        print("no scope: the drawing's <diagram name> is not a usable scope; pass --scope",
+              file=sys.stderr)
+        return 2
 
     payload = {
         "circuits": list(extracted["circuits"].values()),
@@ -876,6 +1250,9 @@ def main(argv=None):
         "locations": extracted["locations"],
         "devices": extracted["devices"],
         "links": extracted["links"],
+        "prefixes": extracted["prefixes"],
+        "scope": scope,
+        "legacy_scope": LEGACY_SCOPE,
         "device_fields": sorted(DEVICE_FIELDS),
         "iface_type": IFACE_TYPE,
         "dry_run": bool(a.dry_run),

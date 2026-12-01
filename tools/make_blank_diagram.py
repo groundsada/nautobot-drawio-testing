@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """
-make_blank_diagram.py -- write the blank SC26 starting diagram.
+make_blank_diagram.py -- write a blank starting diagram.
 
     python3 tools/make_blank_diagram.py -o diagrams/sc26.drawio
+    python3 tools/make_blank_diagram.py --empty --name mit-t2 \
+        --title "MIT Tier-2 to ESnet / LHCONE" -o diagrams/mit-t2.drawio
 
-Five location blocks, a title and a capacity legend; no circuits. Location
+SC26: five location blocks, a title and a capacity legend; no circuits.
+--empty: title and legend only, for a new site drawn entirely by /draw. The
+diagram's name is its scope in Nautobot: each drawing owns its own rows. Location
 blocks are pre-wrapped in <object kind="location"> because this file is the
 source, not a tag-pass output. The legend uses the same widths and colours as
 llm_edit.CAPACITY_STYLE, and its swatches are plain vertices with no circuit
@@ -12,6 +16,7 @@ id, so extraction never mistakes them for circuits.
 """
 import argparse
 import pathlib
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -30,9 +35,9 @@ BLOCKS = [
 ]
 
 
-def build():
+def build(name="sc26", title="SC26 · SCinet WAN circuits", empty=False):
     mx = ET.Element("mxfile", {"host": "drawio", "pages": "1"})
-    dia = ET.SubElement(mx, "diagram", {"name": "sc26", "id": "sc26-1"})
+    dia = ET.SubElement(mx, "diagram", {"name": name, "id": name + "-1"})
     model = ET.SubElement(dia, "mxGraphModel", {
         "grid": "1", "gridSize": "10", "guides": "1", "connect": "1",
         "arrows": "0", "page": "1", "pageScale": "1",
@@ -52,7 +57,7 @@ def build():
         ET.SubElement(c, "mxGeometry", {"x": str(x), "y": str(y), "width": str(w),
                                         "height": str(h), "as": "geometry"})
 
-    vertex("title", "SC26 · SCinet WAN circuits",
+    vertex("title", title,
            "text;html=1;fontSize=26;fontStyle=1;fontColor=#0f172a;align=left;"
            "verticalAlign=middle;", 40, 24, 700, 40)
     vertex("subtitle", "Source of truth for Nautobot. Edit on a PR with "
@@ -60,7 +65,7 @@ def build():
            "text;html=1;fontSize=13;fontColor=#64748b;align=left;"
            "verticalAlign=middle;", 40, 62, 760, 26)
 
-    for bid, label, x, y, w, h, fill, stroke in BLOCKS:
+    for bid, label, x, y, w, h, fill, stroke in ([] if empty else BLOCKS):
         vertex(bid, label,
                "rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=%s;"
                "strokeColor=%s;strokeWidth=2;fontSize=17;fontStyle=1;"
@@ -68,7 +73,9 @@ def build():
                x, y, w, h, wrap={"kind": "location", "site": label})
 
     # legend: one swatch per capacity, same width/colour as the edges
-    lx, ly = 820, 730
+    # an empty diagram keeps its legend low on the left, out of the way of
+    # the first blocks; settle() moves it further if they grow onto it
+    lx, ly = (40, 900) if empty else (820, 730)
     vertex("legend", "Capacity",
            "rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;"
            "fontSize=13;fontStyle=1;fontColor=#334155;align=left;"
@@ -91,9 +98,14 @@ def build():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--out", default="diagrams/sc26.drawio")
+    ap.add_argument("--empty", action="store_true", help="title and legend only")
+    ap.add_argument("--name", default="sc26", help="diagram name = Nautobot scope")
+    ap.add_argument("--title", default="SC26 · SCinet WAN circuits")
     a = ap.parse_args(argv)
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,30}", a.name):
+        ap.error("--name must be lowercase letters, digits and dashes")
     pathlib.Path(a.out).write_bytes(
-        ET.tostring(build(), encoding="UTF-8", xml_declaration=True))
+        ET.tostring(build(a.name, a.title, a.empty), encoding="UTF-8", xml_declaration=True))
     print("wrote", a.out)
     return 0
 
