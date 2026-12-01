@@ -159,6 +159,7 @@ SHAPES.update({"box": None, "nas": SHAPES["nas_filer"], "wireless": SHAPES["wire
                "hpc": SHAPES["supercomputer"], "vm": SHAPES["virtual_server"],
                "lb": SHAPES["load_balancer"]})
 ICON = 64
+ICON_LABEL = 18
 # style keys restyle may set, each with the values it accepts; anything else
 # (shape=, image=, html links) stays out of the model's reach
 STYLE_PROPS = {
@@ -467,7 +468,10 @@ def _layout(root, loc):
             for d in items}
     size = lambda d, k, dflt: float(d.find("mxCell/mxGeometry").get(k) or dflt)
     wid = lambda d: size(d, "width", DEV_W) + 2 * halo[d.get("id")][0]
-    hgt = lambda d: size(d, "height", DEV_H) + 2 * halo[d.get("id")][1]
+    # an icon's name is printed under it: without room for it, the uplink to
+    # the row below ran through 'border-1'
+    hgt = lambda d: size(d, "height", DEV_H) + 2 * halo[d.get("id")][1] + \
+        (ICON_LABEL if d.get("icon") else 0)
     cloud = loc.get("shape") == "cloud"
     group = loc.get("shape") in ("group", "dashed")
     head, foot, side = (28, 12, 10) if group else (HEAD, 28, 16)
@@ -652,7 +656,7 @@ RESERVED_ATTRS = {"id", "kind", "label", "source", "target", "location", "style"
                   "from", "to", "in", "name", "parent", "near",
                   # set through their own ops, each validating its value
                   "parent_location", "shape", "tags", "tag", "prefixes", "line",
-                  "title", "highlight", "weight", "tooltip", "columns", "look"}
+                  "title", "highlight", "weight", "tooltip", "columns", "look", "pinned"}
 # attributes with a checked shape: a typo here would reach Nautobot as a
 # wrong VLAN or address rather than fail
 def _check_vlans(v):
@@ -1262,9 +1266,11 @@ class Edit:
                 continue
             ga, gb = self.geo(a), self.geo(b)
             if (a in panels) != (b in panels):
-                # a text panel moves off a block, never the block off the text
-                mover = a if a in panels else b
-                still = b if mover is a else a
+                # a text panel moves off a block, never the block off the
+                # text -- unless the operator put the panel there ("a column
+                # at the top left"): then the block makes room
+                panel, block = (a, b) if a in panels else (b, a)
+                mover, still = (block, panel) if panel.get("pinned") else (panel, block)
                 gm, gs = self.geo(mover), self.geo(still)
                 if ox < oy:
                     self.shift_block(mover, ox if gm[0] >= gs[0] else -ox, 0)
@@ -1513,7 +1519,16 @@ class Edit:
                                "sides": e.get("port_sides") or e.get("sides"),
                                "speed": e.get("port_speed")})
         if e.get("logo"):
-            self.op_add_logo({"logo": e["logo"], "on": o.get("id")})
+            # NOTE: unasked, the model put Cisco/Palo Alto/Linux marks on every
+            # device of the DMZ drawing. The add_device shortcut only takes a
+            # logo with a vendor attribute that names it; add_logo on its own
+            # is the explicit form.
+            vendor = _slug((attrs or {}).get("manufacturer") or "")
+            if vendor and vendor == _slug(e["logo"]):
+                self.op_add_logo({"logo": e["logo"], "on": o.get("id")})
+            else:
+                self.log.append("! %s: logo %r not drawn: no manufacturer says so (set "
+                                "attrs.manufacturer, or use add_logo)" % (name, e["logo"]))
         self.relayout(loc)
         return o
 
@@ -1753,6 +1768,13 @@ class Edit:
                  if {a.get("source"), a.get("target")} & ids() and a not in gone]
         gone += [c for g in list(gone) for c in self.children_of(g.get("id")) if c not in gone]
         gone += [l for l in self.objects("logo") if l.get("on") in ids() and l not in gone]
+        # named before removal, while a logo's device can still be looked up;
+        # a logo that goes with its device is not worth its own mention
+        shown = [self.name_of(g) if g.get("kind") != "logo" else
+                 "logo %s on %s" % (g.get("logo"), self.name_of(self.get(g.get("on")))
+                                    if self.get(g.get("on")) is not None else "the page")
+                 for g in gone if g.get("kind") not in ("port", "badge", "annotation")
+                 and not (g.get("kind") == "logo" and g.get("on") in ids())]
         for g in gone:
             for lbl in self.labels_of(g.get("id")):
                 self.holder.remove(lbl)
@@ -1765,8 +1787,6 @@ class Edit:
                 if loc is not None and loc not in gone:
                     self.relayout(loc)
         self.prune_legend()
-        shown = [self.name_of(g) for g in gone
-                 if g.get("kind") not in ("port", "logo", "badge", "annotation")]
         if gone:
             self.log.append("deleted %s" % (", ".join(shown) or "%d shape(s)" % len(gone)))
 
@@ -2411,10 +2431,18 @@ class Edit:
             self.log.append("untagged %s %s" % (d.get("label"), name))
         self.prune_legend()
 
-    def place_panel(self, o, e):
-        """A text panel goes where asked, else under everything at the left."""
+    def place_panel(self, o, e, at_x=None):
+        """A text panel goes where asked (and stays: blocks make room), else
+        under everything: centred on `at_x` (what it points at), else in a
+        row from the left."""
         if any(e.get(k) not in (None, "") for k in ("below", "above", "right_of", "left_of", "x", "y")):
+            o.set("pinned", "1")
             return self.place(o, e)
+        if at_x is not None:
+            tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
+            y = max((g[3] + g[5] for g in tops), default=110) + 40
+            self.shift(o, max(0, at_x - self.geo(o)[4] / 2) - self.geo(o)[2], y - self.geo(o)[3])
+            return True
         # panels without a place form a row under the blocks, left to right
         tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
         y = max((g[3] + g[5] for g in tops), default=110) + 40
@@ -2470,7 +2498,17 @@ class Edit:
         h = 30 + 18 * (len(nets) + bool(v4) + bool(v6))
         ET.SubElement(c, "mxGeometry", {"x": "0", "y": "0", "width": str(int(w)),
                                         "height": str(int(h)), "as": "geometry"})
-        self.place_panel(o, e)
+        # under the middle of what it points at: under the MIT box its
+        # dotted lines ran down through the whole site
+        xs = []
+        for t in links:
+            for k in (("source", "target") if t.get("source") else ()):
+                end = self.get(t.get(k))
+                if end is not None:
+                    xs.append(self.geo(end)[0])
+            if not t.get("source"):
+                xs.append(self.geo(t)[0])
+        self.place_panel(o, e, sum(xs) / len(xs) if xs else None)
         for t in links:
             a = ET.SubElement(self.holder, "object", {
                 "id": self.fresh("callout"), "label": "", "kind": "annotation",

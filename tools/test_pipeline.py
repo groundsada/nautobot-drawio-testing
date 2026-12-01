@@ -1221,6 +1221,61 @@ def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     assert "device type, not a vendor logo" in r.stdout and not _objs(out, "logo")
     assert "no shape 'controller', drawn as a box" in r.stdout
     assert "siterm-fe" in [o.get("label") for o in _objs(out, "device")]
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(out, out2, [{"op": "add_logo", "logo": "cisco", "on": "tor-1"},
+                          {"op": "delete", "target": "logos:tor-1"}])
+    assert "deleted logo cisco on tor-1" in r.stdout, r.stdout
+
+
+def test_placed_panel_keeps_its_spot_and_callout_sits_under_its_site():
+    """'A text column at the top left' was pushed under the ESnet cloud
+    because panels always gave way. A placed panel stays and the block moves;
+    a prefix callout goes under the site that announces it."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_note", "look": "text", "title": "Facility", "items": ["a", "b"],
+         "width": 260, "x": 40, "y": 110}] + CLOUD + [
+        {"op": "add_link", "from": "border-1", "to": "bost-cr6", "capacity": "100G"},
+        {"op": "add_prefixes", "prefixes": ["18.12.0.0/20"], "from": ["link-1"]}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    note = next(o for o in _objs(out, "note"))
+    g = note.find("mxCell/mxGeometry")
+    assert (float(g.get("x")), float(g.get("y"))) == (40, 110), "placed panel was moved"
+    assert llm_edit.overlaps(out) == set(), llm_edit.overlaps(out)
+    # under the line it explains: centred between the line's two ends
+    px, py, pw, ph = _geo_id(out, "prefixes-1")
+    a, b = _geo(out, "border-1"), _geo(out, "bost-cr6")
+    mid = (a[0] + a[2] / 2 + b[0] + b[2] / 2) / 2
+    assert abs(px + pw / 2 - mid) < 2 and py > max(a[1], b[1]), "callout not under its line"
+
+
+def _geo_id(path, oid):
+    import xml.etree.ElementTree as ET
+    o = next(o for o in ET.parse(path).getroot().iter("object") if o.get("id") == oid)
+    g = o.find("mxCell/mxGeometry")
+    return tuple(float(g.get(k)) for k in ("x", "y", "width", "height"))
+
+
+def test_device_logo_shortcut_needs_a_named_vendor():
+    """The model badged every DMZ device with an unasked vendor logo. The
+    add_device shortcut draws a logo only when attrs.manufacturer names it."""
+    d, src = _empty()
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, CLOUD + [
+        {"op": "add_device", "name": "fw-1", "role": "firewall", "in": "MIT", "logo": "paloalto"},
+        {"op": "add_device", "name": "sw-9", "role": "switch", "in": "MIT", "logo": "cisco",
+         "attrs": {"manufacturer": "Cisco"}}])
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert [l.get("logo") for l in _objs(out, "logo")] == ["cisco"], r.stdout
+    assert "logo 'paloalto' not drawn" in r.stdout
+
+
+def test_vrf_is_assigned_to_the_device_before_its_interface():
+    t = sync_nautobot.REMOTE_TEMPLATE
+    body = t.split("def trunk(")[1].split("\ndef ")[0]
+    assert body.index("v.add_device(i.device)") < body.index("i.vrf = v"), \
+        "Nautobot 3 refuses an interface VRF the device does not have"
 
 
 # --------------------------------------------------------------- runner
