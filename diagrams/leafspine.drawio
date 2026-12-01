@@ -79,32 +79,32 @@
         </object>
         <object id="dev-spine-1-1" label="spine-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="444" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="366" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-spine-2-1" label="spine-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="562" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="484" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-1-1" label="leaf-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="726" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="648" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-2-1" label="leaf-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="936" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="858" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-3-1" label="leaf-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="1146" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="1068" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-4-1" label="leaf-4" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="1356" y="208" width="104" height="40" as="geometry" />
+            <mxGeometry x="1278" y="208" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="p-spine-1-ethernet0-1" label="Ethernet0" kind="port" device="dev-spine-1-1" side="top">
@@ -601,8 +601,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.192;exitY=1.0;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="778" y="192" />
-                <mxPoint x="496" y="192" />
+                <mxPoint x="700" y="192" />
+                <mxPoint x="418" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -622,8 +622,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.192;exitY=1.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="988" y="192" />
-                <mxPoint x="496" y="192" />
+                <mxPoint x="910" y="192" />
+                <mxPoint x="418" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -635,8 +635,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-2-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="988" y="192" />
-                <mxPoint x="614" y="192" />
+                <mxPoint x="910" y="192" />
+                <mxPoint x="536" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -648,8 +648,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.192;exitY=1.0;entryX=0.327;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1198" y="192" />
-                <mxPoint x="496" y="192" />
+                <mxPoint x="1120" y="192" />
+                <mxPoint x="418" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -661,8 +661,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.327;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-2-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1198" y="192" />
-                <mxPoint x="614" y="192" />
+                <mxPoint x="1120" y="192" />
+                <mxPoint x="536" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -674,8 +674,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.192;exitY=1.0;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-leaf-4-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1408" y="192" />
-                <mxPoint x="496" y="192" />
+                <mxPoint x="1330" y="192" />
+                <mxPoint x="418" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -687,8 +687,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-leaf-4-1" target="dev-spine-2-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1408" y="192" />
-                <mxPoint x="614" y="192" />
+                <mxPoint x="1330" y="192" />
+                <mxPoint x="536" y="192" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -702,7 +702,7 @@
               <Array as="points">
                 <mxPoint x="160" y="446" />
                 <mxPoint x="160" y="268" />
-                <mxPoint x="766" y="268" />
+                <mxPoint x="688" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -716,7 +716,7 @@
               <Array as="points">
                 <mxPoint x="330" y="446" />
                 <mxPoint x="330" y="268" />
-                <mxPoint x="787" y="268" />
+                <mxPoint x="709" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -729,9 +729,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="500" y="446" />
-                <mxPoint x="682" y="446" />
+                <mxPoint x="604" y="446" />
+                <mxPoint x="604" y="188" />
                 <mxPoint x="682" y="188" />
-                <mxPoint x="760" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -745,7 +745,7 @@
               <Array as="points">
                 <mxPoint x="670" y="446" />
                 <mxPoint x="670" y="268" />
-                <mxPoint x="808" y="268" />
+                <mxPoint x="730" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -760,7 +760,7 @@
                 <mxPoint x="160" y="644" />
                 <mxPoint x="208" y="644" />
                 <mxPoint x="208" y="188" />
-                <mxPoint x="778" y="188" />
+                <mxPoint x="700" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -773,9 +773,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="330" y="644" />
-                <mxPoint x="378" y="644" />
-                <mxPoint x="378" y="188" />
-                <mxPoint x="794" y="188" />
+                <mxPoint x="604" y="644" />
+                <mxPoint x="604" y="188" />
+                <mxPoint x="716" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -788,10 +788,8 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="500" y="644" />
-                <mxPoint x="548" y="644" />
-                <mxPoint x="548" y="264" />
-                <mxPoint x="850" y="264" />
-                <mxPoint x="850" y="228" />
+                <mxPoint x="772" y="644" />
+                <mxPoint x="772" y="228" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -804,11 +802,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="670" y="644" />
-                <mxPoint x="718" y="644" />
-                <mxPoint x="718" y="450" />
-                <mxPoint x="710" y="450" />
-                <mxPoint x="710" y="188" />
-                <mxPoint x="812" y="188" />
+                <mxPoint x="768" y="644" />
+                <mxPoint x="768" y="188" />
+                <mxPoint x="734" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -822,7 +818,7 @@
               <Array as="points">
                 <mxPoint x="212" y="498" />
                 <mxPoint x="212" y="268" />
-                <mxPoint x="976" y="268" />
+                <mxPoint x="898" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -836,7 +832,7 @@
               <Array as="points">
                 <mxPoint x="382" y="498" />
                 <mxPoint x="382" y="268" />
-                <mxPoint x="997" y="268" />
+                <mxPoint x="919" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -849,10 +845,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="552" y="498" />
-                <mxPoint x="552" y="264" />
-                <mxPoint x="682" y="264" />
-                <mxPoint x="682" y="188" />
-                <mxPoint x="970" y="188" />
+                <mxPoint x="604" y="498" />
+                <mxPoint x="604" y="188" />
+                <mxPoint x="892" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -866,7 +861,7 @@
               <Array as="points">
                 <mxPoint x="722" y="498" />
                 <mxPoint x="722" y="268" />
-                <mxPoint x="1018" y="268" />
+                <mxPoint x="940" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -880,7 +875,7 @@
               <Array as="points">
                 <mxPoint x="212" y="696" />
                 <mxPoint x="212" y="188" />
-                <mxPoint x="988" y="188" />
+                <mxPoint x="910" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -893,8 +888,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="382" y="696" />
-                <mxPoint x="382" y="188" />
-                <mxPoint x="1004" y="188" />
+                <mxPoint x="382" y="264" />
+                <mxPoint x="604" y="264" />
+                <mxPoint x="604" y="188" />
+                <mxPoint x="926" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -908,8 +905,8 @@
               <Array as="points">
                 <mxPoint x="552" y="696" />
                 <mxPoint x="552" y="264" />
-                <mxPoint x="1060" y="264" />
-                <mxPoint x="1060" y="228" />
+                <mxPoint x="982" y="264" />
+                <mxPoint x="982" y="228" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -922,10 +919,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="722" y="696" />
-                <mxPoint x="722" y="264" />
-                <mxPoint x="846" y="264" />
-                <mxPoint x="846" y="188" />
-                <mxPoint x="1022" y="188" />
+                <mxPoint x="768" y="696" />
+                <mxPoint x="768" y="188" />
+                <mxPoint x="944" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -939,7 +935,7 @@
               <Array as="points">
                 <mxPoint x="892" y="446" />
                 <mxPoint x="892" y="268" />
-                <mxPoint x="1186" y="268" />
+                <mxPoint x="1108" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -953,7 +949,7 @@
               <Array as="points">
                 <mxPoint x="1062" y="446" />
                 <mxPoint x="1062" y="268" />
-                <mxPoint x="1207" y="268" />
+                <mxPoint x="1129" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -967,7 +963,7 @@
               <Array as="points">
                 <mxPoint x="1232" y="446" />
                 <mxPoint x="1232" y="268" />
-                <mxPoint x="1228" y="268" />
+                <mxPoint x="1150" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -980,8 +976,8 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1402" y="446" />
-                <mxPoint x="1270" y="446" />
-                <mxPoint x="1270" y="228" />
+                <mxPoint x="1192" y="446" />
+                <mxPoint x="1192" y="228" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -994,9 +990,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="892" y="644" />
-                <mxPoint x="1110" y="644" />
-                <mxPoint x="1110" y="188" />
-                <mxPoint x="1180" y="188" />
+                <mxPoint x="978" y="644" />
+                <mxPoint x="978" y="188" />
+                <mxPoint x="1102" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1009,9 +1005,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1062" y="644" />
-                <mxPoint x="1110" y="644" />
-                <mxPoint x="1110" y="188" />
-                <mxPoint x="1198" y="188" />
+                <mxPoint x="1014" y="644" />
+                <mxPoint x="1014" y="188" />
+                <mxPoint x="1120" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1024,9 +1020,11 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1232" y="644" />
-                <mxPoint x="1280" y="644" />
-                <mxPoint x="1280" y="188" />
-                <mxPoint x="1232" y="188" />
+                <mxPoint x="1184" y="644" />
+                <mxPoint x="1184" y="264" />
+                <mxPoint x="1188" y="264" />
+                <mxPoint x="1188" y="188" />
+                <mxPoint x="1154" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1040,8 +1038,10 @@
               <Array as="points">
                 <mxPoint x="1402" y="644" />
                 <mxPoint x="1280" y="644" />
-                <mxPoint x="1280" y="188" />
-                <mxPoint x="1214" y="188" />
+                <mxPoint x="1280" y="450" />
+                <mxPoint x="1188" y="450" />
+                <mxPoint x="1188" y="188" />
+                <mxPoint x="1136" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1055,7 +1055,7 @@
               <Array as="points">
                 <mxPoint x="944" y="498" />
                 <mxPoint x="944" y="268" />
-                <mxPoint x="1396" y="268" />
+                <mxPoint x="1318" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1069,7 +1069,7 @@
               <Array as="points">
                 <mxPoint x="1114" y="498" />
                 <mxPoint x="1114" y="268" />
-                <mxPoint x="1417" y="268" />
+                <mxPoint x="1339" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1082,8 +1082,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1284" y="498" />
-                <mxPoint x="1284" y="188" />
-                <mxPoint x="1390" y="188" />
+                <mxPoint x="1284" y="450" />
+                <mxPoint x="1262" y="450" />
+                <mxPoint x="1262" y="188" />
+                <mxPoint x="1312" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1097,7 +1099,7 @@
               <Array as="points">
                 <mxPoint x="1454" y="498" />
                 <mxPoint x="1454" y="268" />
-                <mxPoint x="1438" y="268" />
+                <mxPoint x="1360" y="268" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1110,10 +1112,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="944" y="696" />
-                <mxPoint x="944" y="264" />
-                <mxPoint x="1056" y="264" />
-                <mxPoint x="1056" y="188" />
-                <mxPoint x="1408" y="188" />
+                <mxPoint x="978" y="696" />
+                <mxPoint x="978" y="188" />
+                <mxPoint x="1330" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1126,8 +1127,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1114" y="696" />
-                <mxPoint x="1114" y="188" />
-                <mxPoint x="1424" y="188" />
+                <mxPoint x="1114" y="264" />
+                <mxPoint x="1188" y="264" />
+                <mxPoint x="1188" y="188" />
+                <mxPoint x="1346" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1141,8 +1144,8 @@
               <Array as="points">
                 <mxPoint x="1284" y="696" />
                 <mxPoint x="1284" y="264" />
-                <mxPoint x="1480" y="264" />
-                <mxPoint x="1480" y="228" />
+                <mxPoint x="1402" y="264" />
+                <mxPoint x="1402" y="228" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1155,9 +1158,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1454" y="696" />
-                <mxPoint x="1476" y="696" />
-                <mxPoint x="1476" y="188" />
-                <mxPoint x="1442" y="188" />
+                <mxPoint x="1454" y="450" />
+                <mxPoint x="1398" y="450" />
+                <mxPoint x="1398" y="188" />
+                <mxPoint x="1364" y="188" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1165,6 +1169,11 @@
         <mxCell id="lbl-link-40-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-40">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
+        <object id="dev-spine-3-1" label="spine-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" icon="switch">
+          <mxCell style="shape=mxgraph.networks.switch;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#0f766e;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1442" y="187" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
       </root>
     </mxGraphModel>
   </diagram>
