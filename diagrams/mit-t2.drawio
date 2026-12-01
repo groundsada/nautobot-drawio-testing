@@ -12,55 +12,55 @@
           <mxGeometry x="40" y="62" width="760" height="26" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;" vertex="1" parent="1" id="legend" value="Capacity">
-          <mxGeometry x="40" y="900" width="320" height="194" as="geometry" />
+          <mxGeometry x="40" y="1422" width="320" height="194" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#64748b;strokeColor=none;" vertex="1" parent="1" id="legend-0" value="">
-          <mxGeometry x="56" y="951.0" width="56" height="2" as="geometry" />
+          <mxGeometry x="56" y="1473" width="56" height="2" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t0" value="10G">
-          <mxGeometry x="122" y="942" width="70" height="20" as="geometry" />
+          <mxGeometry x="122" y="1464" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0891b2;strokeColor=none;" vertex="1" parent="1" id="legend-1" value="">
-          <mxGeometry x="56" y="980.5" width="56" height="3" as="geometry" />
+          <mxGeometry x="56" y="1502" width="56" height="3" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t1" value="25G">
-          <mxGeometry x="122" y="972" width="70" height="20" as="geometry" />
+          <mxGeometry x="122" y="1494" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#111827;strokeColor=none;" vertex="1" parent="1" id="legend-2" value="">
-          <mxGeometry x="56" y="1010.0" width="56" height="4" as="geometry" />
+          <mxGeometry x="56" y="1532" width="56" height="4" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t2" value="100G">
-          <mxGeometry x="122" y="1002" width="70" height="20" as="geometry" />
+          <mxGeometry x="122" y="1524" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#2563eb;strokeColor=none;" vertex="1" parent="1" id="legend-3" value="">
-          <mxGeometry x="56" y="1039.0" width="56" height="6" as="geometry" />
+          <mxGeometry x="56" y="1561" width="56" height="6" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t3" value="400G">
-          <mxGeometry x="122" y="1032" width="70" height="20" as="geometry" />
+          <mxGeometry x="122" y="1554" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#7c3aed;strokeColor=none;" vertex="1" parent="1" id="legend-4" value="">
-          <mxGeometry x="206" y="948.0" width="56" height="8" as="geometry" />
+          <mxGeometry x="206" y="1470" width="56" height="8" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t4" value="800G">
-          <mxGeometry x="272" y="942" width="70" height="20" as="geometry" />
+          <mxGeometry x="272" y="1464" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0d9488;strokeColor=none;" vertex="1" parent="1" id="legend-5" value="">
-          <mxGeometry x="206" y="977.0" width="56" height="10" as="geometry" />
+          <mxGeometry x="206" y="1499" width="56" height="10" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t5" value="1.2T">
-          <mxGeometry x="272" y="972" width="70" height="20" as="geometry" />
+          <mxGeometry x="272" y="1494" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#db2777;strokeColor=none;" vertex="1" parent="1" id="legend-6" value="">
-          <mxGeometry x="206" y="1006.0" width="56" height="12" as="geometry" />
+          <mxGeometry x="206" y="1528" width="56" height="12" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t6" value="1.6T">
-          <mxGeometry x="272" y="1002" width="70" height="20" as="geometry" />
+          <mxGeometry x="272" y="1524" width="70" height="20" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#d97706;strokeColor=none;" vertex="1" parent="1" id="legend-7" value="">
-          <mxGeometry x="206" y="1035.0" width="56" height="14" as="geometry" />
+          <mxGeometry x="206" y="1557" width="56" height="14" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t7" value="2.4T">
-          <mxGeometry x="272" y="1032" width="70" height="20" as="geometry" />
+          <mxGeometry x="272" y="1554" width="70" height="20" as="geometry" />
         </mxCell>
         <object id="loc-esnet-1" label="ESnet" kind="location" site="ESnet" shape="cloud">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#e5e7eb;strokeColor=#6b7280;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=center;verticalAlign=top;spacingTop=26;" vertex="1" parent="1">
@@ -416,14 +416,14 @@
           </mxCell>
         </object>
         <mxCell id="legend-tag-sense-siterm-agent" value="" style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;" vertex="1" parent="1">
-          <mxGeometry x="56" y="1066" width="12" height="12" as="geometry" />
+          <mxGeometry x="56" y="1588" width="12" height="12" as="geometry" />
         </mxCell>
         <mxCell id="legend-tagt-sense-siterm-agent" value="SENSE SiteRM Agent" style="text;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="76" y="1062" width="260" height="20" as="geometry" />
+          <mxGeometry x="76" y="1584" width="260" height="20" as="geometry" />
         </mxCell>
         <object id="prefixes-1" label="&lt;b&gt;LHCONE Subnets advertised&lt;/b&gt;&lt;br&gt;&lt;i&gt;IPv4&lt;/i&gt;&lt;br&gt;18.12.0.0/20&lt;br&gt;18.12.17.0/24&lt;br&gt;18.12.240.0/24&lt;br&gt;&lt;i&gt;IPv6&lt;/i&gt;&lt;br&gt;2603:4000:c00::/48&lt;br&gt;2603:4000:c11::/48&lt;br&gt;2603:4000:c10::/48" kind="prefixes" title="LHCONE Subnets advertised" prefixes="18.12.0.0/20,18.12.17.0/24,18.12.240.0/24,2603:4000:c00::/48,2603:4000:c11::/48,2603:4000:c10::/48" near="" vrf="LHCONE">
           <mxCell style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#ffffff;strokeColor=#334155;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
-            <mxGeometry x="40" y="1100" width="230" height="174" as="geometry" />
+            <mxGeometry x="40" y="1208" width="230" height="174" as="geometry" />
           </mxCell>
         </object>
         <object id="callout-1" label="" kind="annotation" source="link-1" target="prefixes-1">
@@ -434,6 +434,16 @@
         <object id="callout-2" label="" kind="annotation" source="link-2" target="prefixes-1">
           <mxCell style="endArrow=none;html=1;dashed=1;dashPattern=1 3;strokeWidth=2;strokeColor=#64748b;edgeStyle=none;" edge="1" parent="1" source="link-2" target="prefixes-1">
             <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="note-1" label="&lt;b&gt;MIT Tier-2 facility&lt;/b&gt;&lt;br&gt;• HPRCF at Bates Laboratory, Middleton MA, about 20 miles north of MIT campus&lt;br&gt;• 25,000 processor cores across hundreds of servers&lt;br&gt;• multi-petabyte storage including 15 PB of tape shared with Harvard&lt;br&gt;• 70+ water-cooled racks&lt;br&gt;• dual 100 Gbps fiber to ESnet in Cambridge MA and LHCONE in Manhattan NY&lt;br&gt;• links to the WLCG CRIC&lt;br&gt;&lt;a href=&quot;http://wlcg-cric.cern.ch/&quot;&gt;WLCG CRIC&lt;/a&gt;" kind="note" near="" title="MIT Tier-2 facility" look="text">
+          <mxCell style="text;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+            <mxGeometry x="40" y="585" width="300" height="269" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="note-2" label="&lt;b&gt;SENSE / Rucio requirements&lt;/b&gt;&lt;br&gt;• 10 VLANs to ESnet wherever an ESnet BGP peer is located&lt;br&gt;• 16 IPv6 /64 subnets for the XRootD data movers&lt;br&gt;• management access to the Site Router / ToR for the Site‑RM&lt;br&gt;• one‑time QoS for ingress marking observation and egress queue placement&lt;br&gt;• a container host for the SiteRM Front End that reaches the ToR and the SiteRM agents" kind="note" near="" title="SENSE / Rucio requirements" look="text">
+          <mxCell style="text;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#0f172a;align=left;verticalAlign=top;spacing=4;" vertex="1" parent="1">
+            <mxGeometry x="10" y="900" width="300" height="284" as="geometry" />
           </mxCell>
         </object>
       </root>
