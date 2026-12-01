@@ -634,6 +634,11 @@ def trunk(i, vlans, vrf):
     mode = "tagged" if want else None
     v = vrf_for(vrf)
     changed = False
+    if v is not None and not v.devices.filter(pk=i.device_id).exists():
+        # NOTE: Nautobot 3 refuses a VRF on an interface ("VRF must be
+        # assigned to same Device") until the VRF is assigned to the device
+        v.add_device(i.device)
+        note("updated")
     if (i.mode or None) != mode or (i.vrf_id != (v.pk if v else None)):
         i.mode = mode or ""
         i.vrf = v

@@ -60,7 +60,9 @@ Devices
    "attrs":{"manufacturer":"Cisco","model":"8122","serial":"..."},
    "shape":"switch","logo":"cisco","ports":"Ethernet0-31","scale":2}
       "names":["srv-4","srv-5"] instead of "name" adds several at once.
-      shape, logo, ports and scale are optional shortcuts for the ops below.
+      shape, logo, ports and scale are optional shortcuts for the ops below;
+      "logo" there needs attrs.manufacturer naming the same vendor. Never add
+      a logo or manufacturer the operator did not name.
   {"op":"copy","target":"server-3","count":2}        more of the same: copies
       role, attributes, shape, ports, logo and links to the same peers;
       names continue the numbering (server-4, server-5) or give "names":[...];
