@@ -1221,6 +1221,10 @@ def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     assert "device type, not a vendor logo" in r.stdout and not _objs(out, "logo")
     assert "no shape 'controller', drawn as a box" in r.stdout
     assert "siterm-fe" in [o.get("label") for o in _objs(out, "device")]
+    out2 = os.path.join(d, "o2.drawio")
+    r = _edit(out, out2, [{"op": "add_logo", "logo": "cisco", "on": "tor-1"},
+                          {"op": "delete", "target": "logos:tor-1"}])
+    assert "deleted logo cisco on tor-1" in r.stdout, r.stdout
 
 
 # --------------------------------------------------------------- runner

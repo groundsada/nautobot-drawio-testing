@@ -159,6 +159,7 @@ SHAPES.update({"box": None, "nas": SHAPES["nas_filer"], "wireless": SHAPES["wire
                "hpc": SHAPES["supercomputer"], "vm": SHAPES["virtual_server"],
                "lb": SHAPES["load_balancer"]})
 ICON = 64
+ICON_LABEL = 18
 # style keys restyle may set, each with the values it accepts; anything else
 # (shape=, image=, html links) stays out of the model's reach
 STYLE_PROPS = {
@@ -467,7 +468,10 @@ def _layout(root, loc):
             for d in items}
     size = lambda d, k, dflt: float(d.find("mxCell/mxGeometry").get(k) or dflt)
     wid = lambda d: size(d, "width", DEV_W) + 2 * halo[d.get("id")][0]
-    hgt = lambda d: size(d, "height", DEV_H) + 2 * halo[d.get("id")][1]
+    # an icon's name is printed under it: without room for it, the uplink to
+    # the row below ran through 'border-1'
+    hgt = lambda d: size(d, "height", DEV_H) + 2 * halo[d.get("id")][1] + \
+        (ICON_LABEL if d.get("icon") else 0)
     cloud = loc.get("shape") == "cloud"
     group = loc.get("shape") in ("group", "dashed")
     head, foot, side = (28, 12, 10) if group else (HEAD, 28, 16)
@@ -1753,6 +1757,13 @@ class Edit:
                  if {a.get("source"), a.get("target")} & ids() and a not in gone]
         gone += [c for g in list(gone) for c in self.children_of(g.get("id")) if c not in gone]
         gone += [l for l in self.objects("logo") if l.get("on") in ids() and l not in gone]
+        # named before removal, while a logo's device can still be looked up;
+        # a logo that goes with its device is not worth its own mention
+        shown = [self.name_of(g) if g.get("kind") != "logo" else
+                 "logo %s on %s" % (g.get("logo"), self.name_of(self.get(g.get("on")))
+                                    if self.get(g.get("on")) is not None else "the page")
+                 for g in gone if g.get("kind") not in ("port", "badge", "annotation")
+                 and not (g.get("kind") == "logo" and g.get("on") in ids())]
         for g in gone:
             for lbl in self.labels_of(g.get("id")):
                 self.holder.remove(lbl)
@@ -1765,8 +1776,6 @@ class Edit:
                 if loc is not None and loc not in gone:
                     self.relayout(loc)
         self.prune_legend()
-        shown = [self.name_of(g) for g in gone
-                 if g.get("kind") not in ("port", "logo", "badge", "annotation")]
         if gone:
             self.log.append("deleted %s" % (", ".join(shown) or "%d shape(s)" % len(gone)))
 
