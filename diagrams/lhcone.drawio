@@ -12,7 +12,7 @@
           <mxGeometry x="40" y="62" width="760" height="26" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;" vertex="1" parent="1" id="legend" value="Capacity">
-          <mxGeometry x="40" y="900" width="320" height="170" as="geometry" />
+          <mxGeometry x="40" y="900" width="320" height="194" as="geometry" />
         </mxCell>
         <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#64748b;strokeColor=none;" vertex="1" parent="1" id="legend-0" value="">
           <mxGeometry x="56" y="951.0" width="56" height="2" as="geometry" />
@@ -117,22 +117,22 @@
             <mxGeometry x="1425" y="162" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-caltech-br1-1" label="caltech-br1" kind="device" role="border" location="loc-caltech-tier-2-1" icon="router">
+        <object id="dev-caltech-br1-1" label="caltech-br1" kind="device" role="border" location="loc-caltech-tier-2-1" icon="router" tags="SENSE">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="326" y="392" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-ucsd-br1-1" label="ucsd-br1" kind="device" role="border" location="loc-ucsd-tier-2-1" icon="router">
+        <object id="dev-ucsd-br1-1" label="ucsd-br1" kind="device" role="border" location="loc-ucsd-tier-2-1" icon="router" tags="SENSE">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="759" y="392" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-mit-br1-1" label="mit-br1" kind="device" role="border" location="loc-mit-tier-2-1" icon="router">
+        <object id="dev-mit-br1-1" label="mit-br1" kind="device" role="border" location="loc-mit-tier-2-1" icon="router" tags="SENSE">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1146" y="392" width="64" height="64" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-unl-br1-1" label="unl-br1" kind="device" role="border" location="loc-nebraska-tier-2-1" icon="router">
+        <object id="dev-unl-br1-1" label="unl-br1" kind="device" role="border" location="loc-nebraska-tier-2-1" icon="router" tags="SENSE">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="1620" y="392" width="64" height="64" as="geometry" />
           </mxCell>
@@ -493,6 +493,32 @@
         </object>
         <mxCell id="lbl-link-16-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-16">
           <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="badge-caltech-br1-sense-1" label="" kind="badge" on="dev-caltech-br1-1" tag="SENSE" tooltip="SENSE">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-caltech-br1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-ucsd-br1-sense-1" label="" kind="badge" on="dev-ucsd-br1-1" tag="SENSE" tooltip="SENSE">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-ucsd-br1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-mit-br1-sense-1" label="" kind="badge" on="dev-mit-br1-1" tag="SENSE" tooltip="SENSE">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-mit-br1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="badge-unl-br1-sense-1" label="" kind="badge" on="dev-unl-br1-1" tag="SENSE" tooltip="SENSE">
+          <mxCell style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;strokeWidth=1;" vertex="1" parent="dev-unl-br1-1">
+            <mxGeometry x="49" y="3" width="12" height="12" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="legend-tag-sense" value="" style="rounded=0;html=1;fillColor=#2563eb;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="56" y="1066" width="12" height="12" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-tagt-sense" value="SENSE" style="text;html=1;fontFamily=Helvetica;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="76" y="1062" width="260" height="20" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
