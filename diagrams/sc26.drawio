@@ -557,6 +557,172 @@
             <mxGeometry x="-5" y="11" width="10" height="10" as="geometry" />
           </mxCell>
         </object>
+        <object id="loc-lhcone-cloud-1" label="LHCONE Cloud" kind="location" site="LHCONE Cloud">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="1220" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-cern-1" label="CERN" kind="location" site="CERN">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="1620" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-fnal-1" label="FNAL" kind="location" site="FNAL">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="2020" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-bnl-1" label="BNL" kind="location" site="BNL">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="2420" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-caltech-tier-2-1" label="Caltech Tier-2" kind="location" site="Caltech Tier-2">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="2820" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-ucsd-tier-2-1" label="UCSD Tier-2" kind="location" site="UCSD Tier-2">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="3220" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-mit-tier-2-1" label="MIT Tier-2" kind="location" site="MIT Tier-2">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="3620" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-nebraska-tier-2-1" label="Nebraska Tier-2" kind="location" site="Nebraska Tier-2">
+          <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="4020" y="110" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-lhcone-1" label="LHCONE" kind="device" role="vrf" location="loc-lhcone-cloud-1" icon="cloud">
+          <mxCell style="shape=mxgraph.networks.cloud;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#add8e6;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1405" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-cern-br1-1" label="cern-br1" kind="device" role="router" location="loc-cern-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1805" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-fnal-br1-1" label="fnal-br1" kind="device" role="router" location="loc-fnal-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="2205" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-bnl-br1-1" label="bnl-br1" kind="device" role="router" location="loc-bnl-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="2605" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-caltech-br1-1" label="caltech-br1" kind="device" role="router" location="loc-caltech-tier-2-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="3005" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-ucsd-br1-1" label="ucsd-br1" kind="device" role="router" location="loc-ucsd-tier-2-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="3405" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-mit-br1-1" label="mit-br1" kind="device" role="router" location="loc-mit-tier-2-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="3805" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-unl-br1-1" label="unl-br1" kind="device" role="router" location="loc-nebraska-tier-2-1" icon="router">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=wrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="4205" y="162" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="link-10" label="" kind="link" capacity="400G" source="dev-cern-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="dev-cern-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-10-1" value="400G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-10">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-11" label="" kind="link" capacity="400G" source="dev-fnal-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-fnal-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="2237" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-11-1" value="400G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-11">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-12" label="" kind="link" capacity="100G" source="dev-bnl-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-bnl-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="2637" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-12-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-12">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-13" label="" kind="link" capacity="100G" source="dev-caltech-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-caltech-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="3037" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-13-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-13">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-14" label="" kind="link" capacity="100G" source="dev-ucsd-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-ucsd-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="3437" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-14-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-14">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-15" label="" kind="link" capacity="100G" source="dev-mit-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-mit-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="3837" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-15-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-15">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-16" label="" kind="link" capacity="100G" source="dev-unl-br1-1" target="dev-lhcone-1" count="1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="dev-unl-br1-1" target="dev-lhcone-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="4237" y="276" />
+                <mxPoint x="1437" y="276" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-16-1" value="100G" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-16">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
