@@ -82,7 +82,7 @@
             <mxGeometry x="446" y="326" width="200" height="162" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-denv-r1-1" label="denv-r1" kind="device" role="router" location="loc-denver-pop-1" icon="router">
+        <object id="dev-denv-r1-1" label="denv-cr1" kind="device" role="router" location="loc-denver-pop-1" icon="router" serial="FDO12345678" model="ASR9906" manufacturer="Cisco">
           <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
             <mxGeometry x="550" y="378" width="64" height="64" as="geometry" />
           </mxCell>
