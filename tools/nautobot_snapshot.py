@@ -143,7 +143,8 @@ def compare(model, state):
         ("cables", drawn_cables, sum(1 for c in state.get("cables", [])
                                      if ":" in c.get("A", "") and ":" in c.get("B", ""))),
         ("circuits", len(model.get("circuits", {})), len(state.get("circuits", []))),
-        ("prefixes", sum(len(p["prefixes"]) for p in model.get("prefixes", [])),
+        # unique: two boxes may announce one prefix, which is one Nautobot row
+        ("prefixes", len({x for p in model.get("prefixes", []) for x in p["prefixes"]}),
          len(state.get("prefixes", []))),
         ("VLANs", len({v for l in model.get("links", []) for v in l.get("vlans", [])}),
          len(state.get("vlans", []))),

@@ -469,6 +469,19 @@ for L in PAYLOAD.get("locations") or []:
         # adopt a hand-made location of the same name only if no drawing owns it
         obj = by_drawio(Location, L["node_id"]) or Location.objects.filter(
             name=L["name"], parent=parent).exclude(_custom_field_data__has_key="drawio_id").first()
+        want_type = area_t if parent is not None else site_t
+        if obj is not None and obj.location_type_id != want_type.pk and not DRY:
+            # Nautobot refuses to change a location's type, and a block that
+            # moves in or out of another one changes it: delete a top-level
+            # block, add the same name inside another, and the drawing reuses
+            # its shape id. Retire the old row under a key the drawing never
+            # uses; the device pass moves what it held, the prune removes it.
+            obj._custom_field_data = dict(obj._custom_field_data or {}, drawio_id="retired:%s" % (
+                (obj._custom_field_data or {}).get("drawio_id") or obj.pk))
+            obj.validated_save()
+            OUT.setdefault("notes", []).append(
+                "block %s changed between top-level and nested; its old row is replaced" % L["name"])
+            obj = None
         created = obj is None
         if created:
             obj = Location(status=st)

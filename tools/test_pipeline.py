@@ -1815,6 +1815,12 @@ def test_snapshot_redraws_nautobots_rows_and_counts_them_apart():
     bad["cables"] = bad["cables"][:1]
     table, ok = nautobot_snapshot.compare(model, bad)
     assert not ok and "b1" in table and "ghost" in table and "**differs**" in table, table
+    # a prefix announced in two boxes is one Nautobot row, not a difference
+    twice = json.loads(json.dumps(model))
+    twice["prefixes"] = [{"prefixes": ["10.1.0.0/16"]}, {"prefixes": ["10.1.0.0/16"]}]
+    one = json.loads(json.dumps(result["state"]))
+    one["prefixes"] = [{"prefix": "10.1.0.0/16"}]
+    assert "prefixes | 1 | 1 | ok" in nautobot_snapshot.compare(twice, one)[0]
     # an empty scope draws an empty page and says so, it does not crash
     notes = nautobot_snapshot.build({"state": {"scope": "snap"}}, snap)
     assert any("holds nothing" in n for n in notes), notes
@@ -2061,6 +2067,20 @@ def test_a_noop_rerun_must_not_update_either_and_circuits_are_not_rewritten():
     src = (HERE / "sync_nautobot.py").read_text()
     chk = src.split("if expect_noop and")[1].split("return 1")[0]
     assert 'result.get("created") or result.get("updated")' in chk, chk
+
+
+
+def test_a_block_that_moves_in_or_out_of_another_is_replaced_not_retyped():
+    """Found by applying fuzzed drawings in sequence: a block that went from
+    top-level to nested (or back) kept its shape id, and Nautobot refuses to
+    change a location's type, so the whole scope failed and cascaded."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    loc = t.split("# ---- locations (from kind=location blocks")[1].split("# ---- devices")[0]
+    assert "obj.location_type_id != want_type.pk" in loc
+    assert 'drawio_id="retired:' in loc, "the old row keeps the drawing's key and is found again"
+    # the retired row is no longer the drawing's, so the normal prune removes it
+    assert 'not in locmap' in t.split("# ---- prune what the drawing no longer has")[1]
+    assert loc.index("retired:") < loc.index("created = obj is None"), "retired after it was reused"
 
 
 # --------------------------------------------------------------- runner
