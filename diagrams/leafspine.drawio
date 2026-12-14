@@ -1,0 +1,1238 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<mxfile host="drawio" pages="1">
+  <diagram name="leafspine" id="leafspine-1">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="0" page="1" pageScale="1" pageWidth="1240" pageHeight="960" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=26;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=middle;" vertex="1" parent="1" id="title" value="Leaf-spine GPU fabric">
+          <mxGeometry x="40" y="24" width="700" height="40" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=13;fontColor=#64748b;align=left;verticalAlign=middle;" vertex="1" parent="1" id="subtitle" value="Source of truth for Nautobot. Edit on a PR with &lt;b&gt;/draw&lt;/b&gt;, write with &lt;b&gt;/apply&lt;/b&gt;.">
+          <mxGeometry x="40" y="62" width="760" height="26" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=6;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;" vertex="1" parent="1" id="legend" value="Capacity">
+          <mxGeometry x="40" y="1460" width="320" height="170" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#64748b;strokeColor=none;" vertex="1" parent="1" id="legend-0" value="">
+          <mxGeometry x="56" y="1511" width="56" height="2" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t0" value="10G">
+          <mxGeometry x="122" y="1502" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0891b2;strokeColor=none;" vertex="1" parent="1" id="legend-1" value="">
+          <mxGeometry x="56" y="1540" width="56" height="3" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t1" value="25G">
+          <mxGeometry x="122" y="1532" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#111827;strokeColor=none;" vertex="1" parent="1" id="legend-2" value="">
+          <mxGeometry x="56" y="1570" width="56" height="4" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t2" value="100G">
+          <mxGeometry x="122" y="1562" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#2563eb;strokeColor=none;" vertex="1" parent="1" id="legend-3" value="">
+          <mxGeometry x="56" y="1599" width="56" height="6" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t3" value="400G">
+          <mxGeometry x="122" y="1592" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#7c3aed;strokeColor=none;" vertex="1" parent="1" id="legend-4" value="">
+          <mxGeometry x="206" y="1508" width="56" height="8" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t4" value="800G">
+          <mxGeometry x="272" y="1502" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#0d9488;strokeColor=none;" vertex="1" parent="1" id="legend-5" value="">
+          <mxGeometry x="206" y="1537" width="56" height="10" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t5" value="1.2T">
+          <mxGeometry x="272" y="1532" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#db2777;strokeColor=none;" vertex="1" parent="1" id="legend-6" value="">
+          <mxGeometry x="206" y="1566" width="56" height="12" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t6" value="1.6T">
+          <mxGeometry x="272" y="1562" width="70" height="20" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;rounded=1;arcSize=50;html=1;fillColor=#d97706;strokeColor=none;" vertex="1" parent="1" id="legend-7" value="">
+          <mxGeometry x="206" y="1595" width="56" height="14" as="geometry" />
+        </mxCell>
+        <mxCell style="fontFamily=Helvetica;text;html=1;fontSize=12;fontColor=#334155;align=left;verticalAlign=middle;" vertex="1" parent="1" id="legend-t7" value="2.4T">
+          <mxGeometry x="272" y="1592" width="70" height="20" as="geometry" />
+        </mxCell>
+        <object id="loc-dc1-1" label="DC1" kind="location" site="DC1">
+          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="40" y="564" width="1536" height="856" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-rack-a-1" label="Rack A" kind="location" site="Rack A" parent_location="loc-dc1-1">
+          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="110" y="900" width="718" height="492" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-rack-b-1" label="Rack B" kind="location" site="Rack B" parent_location="loc-dc1-1">
+          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="842" y="900" width="718" height="492" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-spine-1-1" label="spine-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
+          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="266" y="695" width="208" height="80" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-spine-2-1" label="spine-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
+          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="488" y="695" width="208" height="80" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-leaf-1-1" label="leaf-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
+          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="756" y="715" width="104" height="40" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-leaf-2-1" label="leaf-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
+          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="966" y="715" width="104" height="40" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-leaf-3-1" label="leaf-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
+          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="1176" y="715" width="104" height="40" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet0-1" label="Ethernet0" kind="port" device="dev-spine-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet1-1" label="Ethernet1" kind="port" device="dev-spine-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="99" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet2-1" label="Ethernet2" kind="port" device="dev-spine-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingRight=12;spacingLeft=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="151" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet3-1" label="Ethernet3" kind="port" device="dev-spine-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="151" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet0-1" label="Ethernet0" kind="port" device="dev-spine-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet1-1" label="Ethernet1" kind="port" device="dev-spine-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="99" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet2-1" label="Ethernet2" kind="port" device="dev-spine-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingRight=12;spacingLeft=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="151" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet3-1" label="Ethernet3" kind="port" device="dev-spine-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="151" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet0-1" label="Ethernet0" kind="port" device="dev-leaf-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="12" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet1-1" label="Ethernet1" kind="port" device="dev-leaf-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="29" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet2-1" label="Ethernet2" kind="port" device="dev-leaf-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet3-1" label="Ethernet3" kind="port" device="dev-leaf-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="64" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet4-1" label="Ethernet4" kind="port" device="dev-leaf-1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="81" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet5-1" label="Ethernet5" kind="port" device="dev-leaf-1-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="99" y="15" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet6-1" label="Ethernet6" kind="port" device="dev-leaf-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="81" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet7-1" label="Ethernet7" kind="port" device="dev-leaf-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="64" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet8-1" label="Ethernet8" kind="port" device="dev-leaf-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="47" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-1-ethernet9-1" label="Ethernet9" kind="port" device="dev-leaf-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="29" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet0-1" label="Ethernet0" kind="port" device="dev-leaf-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="12" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet1-1" label="Ethernet1" kind="port" device="dev-leaf-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="29" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet2-1" label="Ethernet2" kind="port" device="dev-leaf-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet3-1" label="Ethernet3" kind="port" device="dev-leaf-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="64" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet4-1" label="Ethernet4" kind="port" device="dev-leaf-2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="81" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet5-1" label="Ethernet5" kind="port" device="dev-leaf-2-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="99" y="15" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet6-1" label="Ethernet6" kind="port" device="dev-leaf-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="81" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet7-1" label="Ethernet7" kind="port" device="dev-leaf-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="64" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet8-1" label="Ethernet8" kind="port" device="dev-leaf-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="47" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet9-1" label="Ethernet9" kind="port" device="dev-leaf-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="29" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet0-1" label="Ethernet0" kind="port" device="dev-leaf-3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="12" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet1-1" label="Ethernet1" kind="port" device="dev-leaf-3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="29" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet2-1" label="Ethernet2" kind="port" device="dev-leaf-3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet3-1" label="Ethernet3" kind="port" device="dev-leaf-3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="64" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet4-1" label="Ethernet4" kind="port" device="dev-leaf-3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="81" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet5-1" label="Ethernet5" kind="port" device="dev-leaf-3-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="99" y="15" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet6-1" label="Ethernet6" kind="port" device="dev-leaf-3-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="81" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet7-1" label="Ethernet7" kind="port" device="dev-leaf-3-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="64" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet8-1" label="Ethernet8" kind="port" device="dev-leaf-3-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="47" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet9-1" label="Ethernet9" kind="port" device="dev-leaf-3-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="29" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-gpu-rack-a-1" label="GPU Rack A" kind="location" site="GPU Rack A" shape="group" parent_location="loc-rack-a-1" columns="4">
+          <mxCell style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1;dashed=1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="126" y="952" width="686" height="412" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a1-1" label="gpu-a1" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="246" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a2-1" label="gpu-a2" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="384" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a3-1" label="gpu-a3" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="522" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a4-1" label="gpu-a4" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="660" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a5-1" label="gpu-a5" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="246" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a6-1" label="gpu-a6" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="384" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a7-1" label="gpu-a7" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="522" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-a8-1" label="gpu-a8" kind="device" role="server" location="loc-gpu-rack-a-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="660" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-gpu-rack-b-1" label="GPU Rack B" kind="location" site="GPU Rack B" shape="group" parent_location="loc-rack-b-1" columns="4">
+          <mxCell style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#ffffff;strokeColor=#64748b;strokeWidth=1;dashed=1;fontSize=13;fontStyle=1;fontColor=#334155;align=left;verticalAlign=top;spacingTop=6;spacingLeft=10;" vertex="1" parent="1">
+            <mxGeometry x="858" y="952" width="686" height="412" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b1-1" label="gpu-b1" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="978" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b2-1" label="gpu-b2" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1116" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b3-1" label="gpu-b3" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1254" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b4-1" label="gpu-b4" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1392" y="1026" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b5-1" label="gpu-b5" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="978" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b6-1" label="gpu-b6" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1116" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b7-1" label="gpu-b7" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1254" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-gpu-b8-1" label="gpu-b8" kind="device" role="server" location="loc-gpu-rack-b-1" icon="server" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.server;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#334155;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1392" y="1192" width="32" height="32" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a1-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a1-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a1-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a1-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a1-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a2-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a2-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a2-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a2-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a2-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a3-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a3-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a3-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a3-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a3-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a4-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a4-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a4-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a4-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a4-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a4-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a5-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a5-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a5-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a5-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a5-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a5-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a6-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a6-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a6-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a6-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a6-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a6-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a7-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a7-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a7-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a7-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a7-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a7-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a8-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-a8-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-a8-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-a8-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-a8-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-a8-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b1-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b1-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b1-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b1-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b1-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b1-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b2-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b2-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b2-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b2-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b2-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b2-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b3-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b3-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b3-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b3-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b3-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b3-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b4-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b4-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b4-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b4-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b4-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b4-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b5-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b5-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b5-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b5-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b5-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b5-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b6-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b6-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b6-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b6-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b6-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b6-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b7-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b7-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b7-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b7-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b7-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b7-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b8-ethernet0-1" label="Ethernet0" kind="port" device="dev-gpu-b8-1" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-gpu-b8-1">
+            <mxGeometry x="11" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-gpu-b8-ethernet1-1" label="Ethernet1" kind="port" device="dev-gpu-b8-1" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-gpu-b8-1">
+            <mxGeometry x="27" y="11" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="link-1" label="" kind="link" capacity="400G" source="dev-leaf-1-1" target="dev-spine-1-1" count="1" a_ports="Ethernet9" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.75;entryY=0.0;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="808" y="679" />
+                <mxPoint x="370" y="679" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-1-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-1">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-2" label="" kind="link" capacity="400G" source="dev-leaf-1-1" target="dev-spine-2-1" count="1" a_ports="Ethernet0" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.75;entryY=0.0;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-2-1">
+            <mxGeometry relative="1" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-2-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-2">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-3" label="" kind="link" capacity="400G" source="dev-leaf-2-1" target="dev-spine-1-1" count="1" a_ports="Ethernet9" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1018" y="679" />
+                <mxPoint x="370" y="679" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-3-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-3">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-4" label="" kind="link" capacity="400G" source="dev-leaf-2-1" target="dev-spine-2-1" count="1" a_ports="Ethernet0" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1018" y="699" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-4-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-4">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-5" label="" kind="link" capacity="400G" source="dev-leaf-3-1" target="dev-spine-1-1" count="1" a_ports="Ethernet9" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.75;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1228" y="679" />
+                <mxPoint x="370" y="679" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-5-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-5">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-6" label="" kind="link" capacity="400G" source="dev-leaf-3-1" target="dev-spine-2-1" count="1" a_ports="Ethernet0" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.75;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1228" y="699" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-6-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-6">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-9" label="" kind="link" capacity="100G" source="dev-gpu-a1-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet8">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a1-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="262" y="1006" />
+                <mxPoint x="808" y="1006" />
+                <mxPoint x="808" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-9-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-9">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-10" label="" kind="link" capacity="100G" source="dev-gpu-a2-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet7">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a2-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="400" y="1006" />
+                <mxPoint x="824" y="1006" />
+                <mxPoint x="824" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-10-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-10">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-11" label="" kind="link" capacity="100G" source="dev-gpu-a3-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a3-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="538" y="1006" />
+                <mxPoint x="712" y="1006" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="790" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-11-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-11">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-12" label="" kind="link" capacity="100G" source="dev-gpu-a4-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.827;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a4-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="676" y="1006" />
+                <mxPoint x="712" y="1006" />
+                <mxPoint x="712" y="775" />
+                <mxPoint x="842" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-12-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-12">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-13" label="" kind="link" capacity="100G" source="dev-gpu-a5-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a5-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="262" y="1172" />
+                <mxPoint x="712" y="1172" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="808" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-13-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-13">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-14" label="" kind="link" capacity="100G" source="dev-gpu-a6-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a6-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="400" y="1172" />
+                <mxPoint x="712" y="1172" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="824" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-14-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-14">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-15" label="" kind="link" capacity="100G" source="dev-gpu-a7-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet5">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-gpu-a7-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="538" y="1172" />
+                <mxPoint x="570" y="1172" />
+                <mxPoint x="570" y="791" />
+                <mxPoint x="880" y="791" />
+                <mxPoint x="880" y="735" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-15-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-15">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-16" label="" kind="link" capacity="100G" source="dev-gpu-a8-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet4">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.827;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a8-1" target="dev-leaf-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="676" y="1172" />
+                <mxPoint x="712" y="1172" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="842" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-16-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-16">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-17" label="" kind="link" capacity="100G" source="dev-gpu-a1-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet8">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a1-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="298" y="1042" />
+                <mxPoint x="298" y="791" />
+                <mxPoint x="1018" y="791" />
+                <mxPoint x="1018" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-17-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-17">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-18" label="" kind="link" capacity="100G" source="dev-gpu-a2-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet7">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a2-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="436" y="1042" />
+                <mxPoint x="436" y="791" />
+                <mxPoint x="1034" y="791" />
+                <mxPoint x="1034" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-18-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-18">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-19" label="" kind="link" capacity="100G" source="dev-gpu-a3-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a3-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="574" y="1042" />
+                <mxPoint x="574" y="791" />
+                <mxPoint x="712" y="791" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="1000" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-19-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-19">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-20" label="" kind="link" capacity="100G" source="dev-gpu-a4-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.827;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a4-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="712" y="1042" />
+                <mxPoint x="712" y="775" />
+                <mxPoint x="1052" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-20-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-20">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-21" label="" kind="link" capacity="100G" source="dev-gpu-a5-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a5-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="298" y="1208" />
+                <mxPoint x="298" y="791" />
+                <mxPoint x="712" y="791" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="1018" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-21-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-21">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-22" label="" kind="link" capacity="100G" source="dev-gpu-a6-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a6-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="436" y="1208" />
+                <mxPoint x="436" y="791" />
+                <mxPoint x="712" y="791" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="1034" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-22-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-22">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-23" label="" kind="link" capacity="100G" source="dev-gpu-a7-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet5">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-gpu-a7-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="574" y="1208" />
+                <mxPoint x="574" y="791" />
+                <mxPoint x="1090" y="791" />
+                <mxPoint x="1090" y="735" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-23-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-23">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-24" label="" kind="link" capacity="100G" source="dev-gpu-a8-1" target="dev-leaf-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet4">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.827;entryY=0.0;" edge="1" parent="1" source="dev-gpu-a8-1" target="dev-leaf-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="712" y="1208" />
+                <mxPoint x="712" y="695" />
+                <mxPoint x="1052" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-24-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-24">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-25" label="" kind="link" capacity="100G" source="dev-gpu-b1-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet8">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b1-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="994" y="1006" />
+                <mxPoint x="994" y="775" />
+                <mxPoint x="1228" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-25-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-25">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-26" label="" kind="link" capacity="100G" source="dev-gpu-b2-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet7">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b2-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1132" y="1006" />
+                <mxPoint x="1132" y="775" />
+                <mxPoint x="1244" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-26-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-26">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-27" label="" kind="link" capacity="100G" source="dev-gpu-b3-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.827;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b3-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1270" y="1006" />
+                <mxPoint x="1270" y="775" />
+                <mxPoint x="1262" y="775" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-27-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-27">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-28" label="" kind="link" capacity="100G" source="dev-gpu-b4-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet5">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-gpu-b4-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1408" y="1006" />
+                <mxPoint x="1300" y="1006" />
+                <mxPoint x="1300" y="735" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-28-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-28">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-29" label="" kind="link" capacity="100G" source="dev-gpu-b5-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b5-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="994" y="1172" />
+                <mxPoint x="1086" y="1172" />
+                <mxPoint x="1086" y="695" />
+                <mxPoint x="1210" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-29-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-29">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-30" label="" kind="link" capacity="100G" source="dev-gpu-b6-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b6-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1132" y="1172" />
+                <mxPoint x="1100" y="1172" />
+                <mxPoint x="1100" y="695" />
+                <mxPoint x="1228" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-30-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-30">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-31" label="" kind="link" capacity="100G" source="dev-gpu-b7-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet4">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.827;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b7-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1270" y="1172" />
+                <mxPoint x="1302" y="1172" />
+                <mxPoint x="1302" y="695" />
+                <mxPoint x="1262" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-31-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-31">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-32" label="" kind="link" capacity="100G" source="dev-gpu-b8-1" target="dev-leaf-3-1" count="1" a_ports="Ethernet0" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b8-1" target="dev-leaf-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1408" y="1172" />
+                <mxPoint x="1302" y="1172" />
+                <mxPoint x="1302" y="695" />
+                <mxPoint x="1244" y="695" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-32-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-32">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="dev-spine-3-1" label="spine-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" icon="switch" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.switch;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#0f766e;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="1386" y="662" width="128" height="128" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet0-1" label="Ethernet0" kind="port" device="dev-spine-3-1" speed="400G" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="37" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet1-1" label="Ethernet1" kind="port" device="dev-spine-3-1" speed="400G" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="80" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet2-1" label="Ethernet2" kind="port" device="dev-spine-3-1" speed="400G" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;spacingRight=12;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="123" y="37" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet3-1" label="Ethernet3" kind="port" device="dev-spine-3-1" speed="400G" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="123" y="80" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="link-41" label="" kind="link" capacity="400G" source="dev-leaf-1-1" target="dev-spine-3-1" count="1" a_ports="Ethernet10" b_ports="Ethernet3">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=1.0;entryY=0.664;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="808" y="699" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-41-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-41">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-42" label="" kind="link" capacity="400G" source="dev-leaf-2-1" target="dev-spine-3-1" count="1" a_ports="Ethernet10" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=1.0;entryY=0.328;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-3-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1018" y="699" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-42-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-42">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-43" label="" kind="link" capacity="400G" source="dev-leaf-3-1" target="dev-spine-3-1" count="1" a_ports="Ethernet10" b_ports="Ethernet0">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=0.328;entryY=0.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-3-1">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-43-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-43">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="p-leaf-1-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-1-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-1-1">
+            <mxGeometry x="12" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-2-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-2-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-2-1">
+            <mxGeometry x="12" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-leaf-3-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-3-1" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
+            <mxGeometry x="12" y="35" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-border-leafs-1" label="Border Leafs" kind="location" site="Border Leafs">
+          <mxCell style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=left;verticalAlign=top;spacingTop=12;spacingLeft=18;" vertex="1" parent="1">
+            <mxGeometry x="266" y="286" width="358" height="254" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-bl-1-1" label="bl-1" kind="device" role="border" location="loc-border-leafs-1" icon="router" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="328" y="384" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="dev-bl-2-1" label="bl-2" kind="device" role="border" location="loc-border-leafs-1" icon="router" port_sides="all">
+          <mxCell style="shape=mxgraph.networks.router;html=1;whiteSpace=nowrap;fontFamily=Helvetica;fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=#1e3a8a;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;labelPosition=center;align=center;" vertex="1" parent="1">
+            <mxGeometry x="498" y="384" width="64" height="64" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-1-ethernet0-1" label="Ethernet0" kind="port" device="dev-bl-1-1" speed="400G" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-bl-1-1">
+            <mxGeometry x="27" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-1-ethernet1-1" label="Ethernet1" kind="port" device="dev-bl-1-1" speed="400G" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-bl-1-1">
+            <mxGeometry x="59" y="27" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-1-ethernet2-1" label="Ethernet2" kind="port" device="dev-bl-1-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-bl-1-1">
+            <mxGeometry x="27" y="59" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-2-ethernet0-1" label="Ethernet0" kind="port" device="dev-bl-2-1" speed="400G" side="top">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-bl-2-1">
+            <mxGeometry x="27" y="-5" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-2-ethernet1-1" label="Ethernet1" kind="port" device="dev-bl-2-1" speed="400G" side="right">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-bl-2-1">
+            <mxGeometry x="59" y="27" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-bl-2-ethernet2-1" label="Ethernet2" kind="port" device="dev-bl-2-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-bl-2-1">
+            <mxGeometry x="27" y="59" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="loc-internet-cloud-1" label="Internet Cloud" kind="location" site="Internet Cloud" shape="cloud">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#e5e7eb;strokeColor=#6b7280;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#0f172a;align=center;verticalAlign=top;spacingTop=26;" vertex="1" parent="1">
+            <mxGeometry x="266" y="112" width="320" height="150" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet4-1" label="Ethernet4" kind="port" device="dev-spine-1-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="99" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-1-ethernet5-1" label="Ethernet5" kind="port" device="dev-spine-1-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-1-1">
+            <mxGeometry x="47" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet4-1" label="Ethernet4" kind="port" device="dev-spine-2-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="99" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-2-ethernet5-1" label="Ethernet5" kind="port" device="dev-spine-2-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-2-1">
+            <mxGeometry x="47" y="75" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet4-1" label="Ethernet4" kind="port" device="dev-spine-3-1" speed="400G" side="bottom">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="59" y="123" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="p-spine-3-ethernet5-1" label="Ethernet5" kind="port" device="dev-spine-3-1" speed="400G" side="left">
+          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-spine-3-1">
+            <mxGeometry x="-5" y="59" width="10" height="10" as="geometry" />
+          </mxCell>
+        </object>
+        <object id="link-7" label="" kind="link" capacity="400G" source="dev-spine-1-1" target="dev-bl-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.25;exitY=0.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-spine-1-1" target="dev-bl-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="318" y="675" />
+                <mxPoint x="318" y="468" />
+                <mxPoint x="360" y="468" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-7-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-7">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-8" label="" kind="link" capacity="400G" source="dev-spine-1-1" target="dev-bl-2-1" count="1" a_ports="Ethernet4" b_ports="Ethernet2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-spine-1-1" target="dev-bl-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="370" y="795" />
+                <mxPoint x="250" y="795" />
+                <mxPoint x="250" y="468" />
+                <mxPoint x="530" y="468" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-8-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-8">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-33" label="" kind="link" capacity="400G" source="dev-spine-2-1" target="dev-bl-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.25;exitY=0.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-spine-2-1" target="dev-bl-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="540" y="675" />
+                <mxPoint x="412" y="675" />
+                <mxPoint x="412" y="416" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-33-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-33">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-34" label="" kind="link" capacity="400G" source="dev-spine-2-1" target="dev-bl-2-1" count="1" a_ports="Ethernet5" b_ports="Ethernet1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.25;exitY=1.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-spine-2-1" target="dev-bl-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="540" y="795" />
+                <mxPoint x="712" y="795" />
+                <mxPoint x="712" y="416" />
+                <mxPoint x="582" y="416" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-34-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-34">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-35" label="" kind="link" capacity="400G" source="dev-spine-3-1" target="dev-bl-1-1" count="1" a_ports="Ethernet5" b_ports="Ethernet0">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.0;exitY=0.5;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-spine-3-1" target="dev-bl-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1366" y="726" />
+                <mxPoint x="1366" y="364" />
+                <mxPoint x="360" y="364" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-35-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-35">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="link-36" label="" kind="link" capacity="400G" source="dev-spine-3-1" target="dev-bl-2-1" count="1" a_ports="Ethernet1" b_ports="Ethernet0">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.664;exitY=0.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-spine-3-1" target="dev-bl-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="1470" y="642" />
+                <mxPoint x="1470" y="364" />
+                <mxPoint x="530" y="364" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-link-36-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-36">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="circ-internet-cloud-bl-1-1" label="" kind="circuit" capacity="100G" source="loc-internet-cloud-1" target="dev-bl-1-1" provider="Internet" cid_source="derived" circuit="Internet-Cloud-bl-1" circuits="Internet-Cloud-bl-1">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="loc-internet-cloud-1" target="dev-bl-1-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="426" y="416" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-circ-internet-cloud-bl-1-1-1" value="Internet-Cloud-bl-1 · 100G" style="edgeLabel;html=1;fontSize=12;fontStyle=1;fontColor=#0f172a;labelBackgroundColor=#ffffff;labelBorderColor=#111827;spacingLeft=6;spacingRight=6;" vertex="1" parent="circ-internet-cloud-bl-1-1">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+        <object id="circ-internet-cloud-bl-2-1" label="" kind="circuit" capacity="100G" source="loc-internet-cloud-1" target="dev-bl-2-1" provider="Internet" cid_source="derived" circuit="Internet-Cloud-bl-2" circuits="Internet-Cloud-bl-2">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="loc-internet-cloud-1" target="dev-bl-2-1">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="426" y="416" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </object>
+        <mxCell id="lbl-circ-internet-cloud-bl-2-1-1" value="Internet-Cloud-bl-2 · 100G" style="edgeLabel;html=1;fontSize=12;fontStyle=1;fontColor=#0f172a;labelBackgroundColor=#ffffff;labelBorderColor=#111827;spacingLeft=6;spacingRight=6;" vertex="1" parent="circ-internet-cloud-bl-2-1">
+          <mxGeometry x="0" relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
