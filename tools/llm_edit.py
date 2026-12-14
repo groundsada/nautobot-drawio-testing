@@ -1668,7 +1668,10 @@ class Edit:
         name, role = e.get("name"), str(e.get("role") or "").lower()
         okn = self.ok_name(name, "device")
         if not SAFE_KIND.match(role):
-            self.errors.append("bad role %r" % e.get("role"))
+            # "bad role None" told the model nothing; name the field and the
+            # fix. The tool will not invent a role: it is the operator's fact.
+            self.errors.append("device %r needs a \"role\" (router, switch, server, ...): "
+                               "got %r" % (name, e.get("role")))
             return None
         loc = self.find(e.get("in"), ["location"])
         attrs = self.clean_attrs(e.get("attrs"))
@@ -3343,7 +3346,9 @@ def main(argv=None):
                 break
             print("plan refused, asking the model to correct it:", file=sys.stderr)
             for x in errors:
-                print("  !", x, file=sys.stderr)
+                # not "  !": the PR reply shows lines that start that way, and
+                # a problem the model has already corrected is not one
+                print("  retry:", x, file=sys.stderr)
             plan, err = ask(a.instruction, inv, "\n".join(errors),
                             progress=done_log if stage else None)
             if err:
@@ -3369,7 +3374,10 @@ def main(argv=None):
 
     if plan.get("error") and not applied:
         print("agent declined: %s" % plan["error"], file=sys.stderr)
-        return 1
+        # a reasoned refusal ("make it look nicer": nothing concrete to do) is
+        # an answer like "there is no database server", not a pipeline failure
+        print("  ! not done: %s" % plan["error"], file=sys.stderr)
+        return 3
     if not plan.get("edits"):
         # the model's own reasons, not a bare "no edits": the PR reply said
         # only "agent produced no edits" and the operator learned nothing
