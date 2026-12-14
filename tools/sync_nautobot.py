@@ -850,9 +850,14 @@ for c in PAYLOAD["circuits"]:
             exists = Circuit.objects.filter(cid=c["cid"]).exists()
             note("updated" if exists else "created")
             continue
-        obj, created = Circuit.objects.update_or_create(
-            cid=c["cid"], defaults={k: v for k, v in body.items() if k != "cid"})
-        note("created" if created else "updated")
+        # save() writes only a field that differs. update_or_create saved
+        # every circuit on every sync and counted it "updated", so a no-op
+        # run reported changes (and filled Nautobot's change log)
+        obj = Circuit.objects.filter(cid=c["cid"]).first()
+        created = obj is None
+        if created:
+            obj = Circuit(cid=c["cid"])
+        save(obj, created, {k: v for k, v in body.items() if k != "cid"})
     except Exception as e:
         OUT["errors"].append("%s: %s" % (c["cid"], str(e)[:120]))
         note("skipped")
@@ -1285,9 +1290,12 @@ def apply_remote(payload, expect_noop=False, result_path=None):
     print(json.dumps({k: v for k, v in result.items() if k != "state"}, indent=2))
     if result["errors"]:
         return 1
-    if expect_noop and result.get("created"):
-        print("EXPECTED a no-op re-run but %d object(s) were created -- "
-              "not idempotent" % result["created"], file=sys.stderr)
+    # "updated" counts too: every circuit was rewritten and reported updated on
+    # each run for weeks while this checked only "created"
+    if expect_noop and (result.get("created") or result.get("updated")):
+        print("EXPECTED a no-op re-run but %d object(s) were created and %d updated -- "
+              "not idempotent" % (result.get("created", 0), result.get("updated", 0)),
+              file=sys.stderr)
         return 1
     return 0
 

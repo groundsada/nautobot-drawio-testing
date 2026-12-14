@@ -21,8 +21,9 @@ Nautobot to "fix" something — fix the diagram, or the next sync will revert it
 1. **Tagging must be lossless.** `tag_drawio.py check` compares every style,
    geometry, and topology attribute between input and output. If it reports a
    difference, the change is wrong, even if the diagram still renders.
-2. **`sync` must be idempotent.** A second run must report `created: 0`. CI
-   enforces this with `--expect-noop`.
+2. **`sync` must be idempotent.** A second run must report `created: 0` and
+   `updated: 0`. CI enforces this with `--expect-noop`. It used to check only
+   "created", and every circuit was rewritten (and counted updated) on every run.
 3. **Never invent a value.** If the drawing does not say a provider or a
    capacity, the answer is `None` or a sentinel, never a plausible guess. A
    fabricated `2400G` shipped once and survived several reviews because nothing
@@ -132,7 +133,7 @@ and a table counting both apart.
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 98 tests
+python3 tools/test_pipeline.py                                    # 99 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

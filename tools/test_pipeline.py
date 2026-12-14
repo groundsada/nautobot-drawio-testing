@@ -2049,6 +2049,20 @@ def test_blocks_are_settled_again_after_ports_grow_them():
     assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
 
 
+
+def test_a_noop_rerun_must_not_update_either_and_circuits_are_not_rewritten():
+    """Every circuit was saved and counted "updated" on every sync, but the
+    no-op check looked only at "created", so a re-run that rewrote rows (and
+    Nautobot's change log) passed for weeks."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    circ = t.split("# ---- circuit terminations")[0].rsplit("for c in PAYLOAD[\"circuits\"]:", 1)[1]
+    assert "Circuit.objects.update_or_create(" not in circ, "circuits are rewritten on every sync"
+    assert "save(obj, created," in circ
+    src = (HERE / "sync_nautobot.py").read_text()
+    chk = src.split("if expect_noop and")[1].split("return 1")[0]
+    assert 'result.get("created") or result.get("updated")' in chk, chk
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
