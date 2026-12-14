@@ -94,7 +94,9 @@ render and a Mermaid diagram built from Nautobot's read-back
   in Nautobot a child `Area` under its `Site`). `add_cluster` is a group
   block of N like devices in a grid. `tag` (badge / highlight) becomes a
   Nautobot Tag; `add_prefixes` a callout whose prefixes become Prefixes;
-  link `vlans`/`vrf`/`a_ip`/`b_ip` become tagged VLANs, VRF and IPs. Notes
+  link `vlans`/`vrf`/`a_ip`/`b_ip` become tagged VLANs, VRF and IPs (`vrf`
+  may be `2018=LHCONE,2000=RE`: a VRF per VLAN, written as one virtual
+  sub-interface `<port>.<vid>` per VLAN, since a port holds one VRF). Notes
   and text panels are drawing-only and say so.
 - Objects are keyed in Nautobot by the custom field `drawio_id` (the shape
   id), so a rename in the drawing renames the row.
@@ -118,7 +120,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 89 tests
+python3 tools/test_pipeline.py                                    # 91 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

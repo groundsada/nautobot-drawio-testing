@@ -770,9 +770,23 @@ def _check_ip(v):
     return True
 
 
+_VRF = r"[A-Za-z0-9][A-Za-z0-9 ._&-]{0,39}"
+
+
+def _check_vrf(v):
+    """A VRF name for the whole link, or 'vid=name,vid=name' for one per VLAN
+    ("2018=LHCONE,2000=R&E"): a VRF is per VLAN on the ESnet trunks."""
+    if re.fullmatch(_VRF, v):
+        return True
+    pairs = [x.split("=", 1) for x in v.split(",")]
+    return all(len(p) == 2 and p[0].isdigit() and 1 <= int(p[0]) <= 4094
+               and re.fullmatch(_VRF, p[1]) for p in pairs) \
+        and len({p[0] for p in pairs}) == len(pairs)
+
+
 TYPED_ATTRS = {
     "vlans": _check_vlans,
-    "vrf": lambda v: bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}", v)),
+    "vrf": _check_vrf,
     "ip": _check_ip, "a_ip": _check_ip, "b_ip": _check_ip,
 }
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -2962,7 +2976,12 @@ class Edit:
         top of each other at its middle. A label sits at a fraction of its
         line (mxGeometry x, -1..1); this tries the middle first, then steps
         out both ways. Only labels of lines this plan touched move."""
+        # devices are obstacles too (an icon's name hangs under it): trunk
+        # labels printed across acc-b1 and the spine names
         boxes, todo = [], []
+        for d in self.objects("device"):
+            x, y, w, h = self.geo(d)[2:]
+            boxes.append((x, y, w, h + (ICON_LABEL if d.get("icon") else 0)))
         for o in self.objects():
             if o.get("kind") not in ("link", "circuit"):
                 continue

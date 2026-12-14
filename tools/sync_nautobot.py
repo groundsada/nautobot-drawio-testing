@@ -321,10 +321,18 @@ def extract_inventory(path):
             cables[0]["a_ip"] = o.get("a_ip")
         if o.get("b_ip"):
             cables[0]["b_ip"] = o.get("b_ip")
+        # "vrf": a name for the whole link, or "2018=LHCONE,2000=RE": a VRF
+        # per VLAN, which a physical port cannot hold (it becomes one
+        # sub-interface per VLAN, each in its own VRF)
+        vrf, vlan_vrfs = o.get("vrf") or None, {}
+        if vrf and "=" in vrf:
+            vlan_vrfs = {int(k): v for k, v in (x.split("=", 1) for x in vrf.split(","))}
+            vrf = None
+        link_vids = vids(o.get("vlans")) if o.get("vlans") else []
         links.append({"link_id": o.get("id"), "a": a, "b": b, "capacity": cap,
                       "type": IFACE_TYPE.get(cap, "other"), "cables": cables,
-                      "vlans": vids(o.get("vlans")) or [] if o.get("vlans") else [],
-                      "vrf": o.get("vrf")})
+                      "vlans": sorted(set(link_vids) | set(vlan_vrfs)),
+                      "vrf": vrf, "vlan_vrfs": vlan_vrfs})
     # drawn ports are interfaces even with nothing plugged in. A port a link
     # uses takes the link's type, or the two writes would flip it every run
     # and the no-op check would never pass.
@@ -673,6 +681,26 @@ def trunk(i, vlans, vrf):
     if changed:
         note("updated")
 
+def subif(parent, vid, vrf_name):
+    # a VRF per VLAN: one virtual sub-interface "<port>.<vid>" in that VRF,
+    # carrying that VLAN. Nautobot holds one VRF per interface, so the
+    # physical port cannot do it.
+    name = "%s.%d" % (parent.name, vid)
+    want_ifaces.add((parent.device_id, name))
+    vlan, v = link_vlan(vid), vrf_for(vrf_name)
+    if DRY:
+        return
+    if v is not None and not v.devices.filter(pk=parent.device_id).exists():
+        v.add_device(parent.device)
+        note("updated")
+    s = Interface.objects.filter(device=parent.device, name=name).first()
+    created = s is None
+    if created:
+        s = Interface(device=parent.device, name=name)
+    save(s, created, {"type": "virtual", "status": st, "parent_interface": parent,
+                      "mode": "access", "untagged_vlan": vlan, "vrf": v,
+                      "description": "managed-by=drawio-pipeline"})
+
 want_ips, want_parents = set(), set()
 def address(i, cidr):
     # put one address on an interface. Nautobot wants a parent prefix for
@@ -734,6 +762,9 @@ for l in PAYLOAD.get("links") or []:
                 note("created")
             for i in (ia, ib):
                 trunk(i, l.get("vlans") or [], l.get("vrf"))
+                if i is not None:
+                    for vid, vn in sorted((l.get("vlan_vrfs") or {}).items(), key=lambda kv: int(kv[0])):
+                        subif(i, int(vid), vn)
             if c.get("a_ip"):
                 address(ia, c["a_ip"])
             if c.get("b_ip"):

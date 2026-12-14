@@ -1690,6 +1690,70 @@ def test_a_link_into_a_full_device_grows_its_ports():
     assert got == {"Ethernet0", "Ethernet1", "Ethernet2"}, got
 
 
+
+def test_a_label_slides_off_a_device_it_would_cover():
+    """Trunk labels printed across acc-b1 and the spine names: spread_labels
+    only avoided other labels."""
+    d, src = _empty("lbl")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_location", "name": "B"},
+        {"op": "add_device", "names": ["p", "z"], "role": "switch", "in": "A"},
+        {"op": "add_device", "name": "q", "role": "switch", "in": "B"},
+        {"op": "add_link", "from": "p", "to": "q", "capacity": "10G", "vlans": "10,20,30,40"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    e = llm_edit.Edit(out)
+    link = e.objects("link")[0]
+    lbl = e.labels_of(link.get("id"))[0]
+    mid = llm_edit._along(e.edge_path(link), 0)
+    z = e.get("dev-z-1")
+    zg = z.find("mxCell/mxGeometry")
+    zg.set("x", str(int(mid[0] - 20)))
+    zg.set("y", str(int(mid[1] - 20)))
+    lbl.find("mxGeometry").set("x", "0")
+    e.touch(link.get("id"), "geo")
+    e.spread_labels()
+    x = float(lbl.find("mxGeometry").get("x"))
+    p = llm_edit._along(e.edge_path(link), x)
+    w = 6.5 * len(lbl.get("value")) + 8
+    zx, zy, zw, zh = e.geo(z)[2:]
+    covered = p[0] - w / 2 < zx + zw and zx < p[0] + w / 2 and p[1] - 8 < zy + zh and zy < p[1] + 8
+    assert x != 0 and not covered, (x, p, (zx, zy, zw, zh))
+
+
+
+def test_a_vrf_per_vlan_becomes_sub_interfaces():
+    """The ESnet trunks carry VLAN 2018 in LHCONE and 2000 in R&E. A physical
+    port holds one VRF, so the link took one for both VLANs."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["r1", "r2"], "role": "router", "in": "A"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "100G", "vlans": "2018",
+         "vrf": "2018=LHCONE,2000=R&E"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "10G", "vrf": "2018=A,2018=B"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "10G", "vrf": "x=A"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert r.stdout.count("not applied") == 2, r.stdout
+    (l,) = sync_nautobot.extract(out)["links"]
+    assert l["vrf"] is None and l["vlan_vrfs"] == {2018: "LHCONE", 2000: "R&E"}, l
+    # the trunk carries every VLAN that has a VRF, not just the ones listed
+    assert l["vlans"] == [2000, 2018], l["vlans"]
+    t = sync_nautobot.REMOTE_TEMPLATE
+    sub = t.split("def subif(")[1].split("\nwant_ips")[0]
+    assert '"parent_interface": parent' in sub and '"type": "virtual"' in sub
+    assert "want_ifaces.add((parent.device_id, name))" in sub, "sub-interfaces would be pruned"
+    # a plain VRF name still goes on the port itself
+    r = _edit(src, out + "2", [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["r1", "r2"], "role": "router", "in": "A"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "100G", "vrf": "LHCONE"}])
+    (l,) = sync_nautobot.extract(out + "2")["links"]
+    assert l["vrf"] == "LHCONE" and l["vlan_vrfs"] == {}, l
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())

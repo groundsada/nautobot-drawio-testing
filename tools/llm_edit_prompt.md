@@ -119,7 +119,9 @@ Links (physical connections between DEVICES)
       with one port per bundle member. A link to a device with drawn ports
       takes free ports automatically when none are named.
       optional: "vlans":"2018,2000" (the VLANs it trunks; ranges ok),
-      "vrf":"LHCONE", "line":"dashed"|"dotted"|"solid",
+      "vrf":"LHCONE" (the whole link) or, when different VLANs are in
+      different VRFs, "vrf":"2018=LHCONE,2000=R&E" (vid=name pairs; those
+      VLANs are carried too), "line":"dashed"|"dotted"|"solid",
       "a_ip"/"b_ip":"18.0.255.1/30" (address on each end, with its /len).
       All of these reach Nautobot (tagged VLANs, VRF, IP addresses).
 

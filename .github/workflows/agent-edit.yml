@@ -337,7 +337,10 @@ jobs:
             // the tool's own change log, not the model's claims about it
             const log = read('/tmp/edit.log', 4000).split('\n')
               .filter(l => /^\s+[-!]/.test(l)).join('\n');
-            const lint = read('/tmp/lint.txt', 4000).split('\n').filter(l => /^score:|error\(s\)/.test(l)).join(' · ');
+            const lint = read('/tmp/lint.txt', 4000).split('\n').filter(l => /^score:|error\(s\)/.test(l)).join(' · ')
+              // the lint counts every device in its own block as an overlap
+              // ("19 overlaps" on a clean drawing); llm_edit.overlaps() is the real check
+              .replace(/, \d+ overlaps/, '');
             const plan = read('/tmp/plan.json', 6000) || '(no plan produced)';
             // pinned to the commit sha so the image never shows a cached older render
             const img = process.env.SHA
