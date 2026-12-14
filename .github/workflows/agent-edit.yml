@@ -302,10 +302,40 @@ jobs:
           case "$INSTRUCTION" in *"--prune"*) PRUNE="--allow-bulk-prune";
             echo "::notice::--prune given: a bulk prune is allowed for this run";; esac
           python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply $PRUNE \
-            --result /tmp/result.json
+            --result /tmp/result.json --json /tmp/model.json
           # second run must change nothing: proves the write converged
           python3 tools/sync_nautobot.py --drawio /tmp/tagged.drawio --apply $PRUNE --expect-noop
           python3 tools/nautobot_view.py /tmp/result.json > /tmp/nautobot.md
+
+      # The second source of truth, drawn. /tmp/result.json is what Nautobot
+      # holds AFTER the write (read from its database, not from the drawing);
+      # nautobot_snapshot.py redraws that with the same renderer and look as
+      # the drawing, so the two pictures can be compared by eye, and counts
+      # both independently for the table. Only the SVG is committed: a
+      # snapshot .drawio under diagrams/ would be synced back into Nautobot.
+      - name: snapshot what Nautobot holds
+        id: snapshot
+        if: steps.nautobot.outcome == 'success'
+        continue-on-error: true
+        env:
+          NAME: ${{ steps.pick.outputs.name }}
+        run: |
+          mkdir -p /tmp/snap diagrams/rendered
+          # exit 1 means "the two differ": the table says so; it is not a failure
+          python3 tools/nautobot_snapshot.py /tmp/result.json -o /tmp/snap/nautobot.drawio \
+            --model /tmp/model.json --table /tmp/snapshot.md || [ $? -eq 1 ]
+          docker run --rm -v /tmp/snap:/data rlespinasse/drawio-desktop-headless:latest \
+            -x -f svg -b 24 -o /data/nautobot.svg /data/nautobot.drawio
+          cp /tmp/snap/nautobot.svg "diagrams/rendered/$NAME.nautobot.svg"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "diagrams/rendered/$NAME.nautobot.svg"
+          if ! git diff --cached --quiet; then
+            git commit -m "snapshot: what Nautobot holds for $NAME"
+            git pull --rebase -X theirs origin "$(git branch --show-current)"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: report back on the PR
         if: always() && steps.cfg.outputs.configured == 'true'
@@ -315,6 +345,7 @@ jobs:
           COMMITTED: ${{ steps.commit.outcome }}
           SHA: ${{ steps.commit.outputs.sha }}
           NAUTOBOT: ${{ steps.nautobot.outcome }}
+          SNAP_SHA: ${{ steps.snapshot.outputs.sha }}
           NAME: ${{ steps.pick.outputs.name }}
         with:
           script: |
@@ -337,14 +368,23 @@ jobs:
             // the tool's own change log, not the model's claims about it
             const log = read('/tmp/edit.log', 4000).split('\n')
               .filter(l => /^\s+[-!]/.test(l)).join('\n');
-            const lint = read('/tmp/lint.txt', 4000).split('\n').filter(l => /^score:|error\(s\)/.test(l)).join(' · ');
+            const lint = read('/tmp/lint.txt', 4000).split('\n').filter(l => /^score:|error\(s\)/.test(l)).join(' · ')
+              // the lint counts every device in its own block as an overlap
+              // ("19 overlaps" on a clean drawing); llm_edit.overlaps() is the real check
+              .replace(/, \d+ overlaps/, '');
             const plan = read('/tmp/plan.json', 6000) || '(no plan produced)';
             // pinned to the commit sha so the image never shows a cached older render
             const img = process.env.SHA
               ? `<img src="https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${process.env.SHA}/diagrams/rendered/${process.env.NAME}.svg" width="760" alt="diagram after this edit">`
               : '';
+            // the same renderer and look as the drawing above, drawn from
+            // Nautobot's own rows: a device or line on one and not the other
+            // is a real difference
+            const snap = process.env.SNAP_SHA
+              ? `<img src="https://raw.githubusercontent.com/${context.repo.owner}/${context.repo.repo}/${process.env.SNAP_SHA}/diagrams/rendered/${process.env.NAME}.nautobot.svg" width="760" alt="Nautobot snapshot">\n\n${read('/tmp/snapshot.md', 3000)}\n\n`
+              : '';
             const nb = process.env.NAUTOBOT === 'success'
-              ? `#### Nautobot, read back after the write\n\n${read('/tmp/nautobot.md', 20000)}`
+              ? `#### Nautobot, snapshot read back after the write\n\n${snap}<details><summary>as a graph, with every table</summary>\n\n${read('/tmp/nautobot.md', 20000)}\n</details>`
               : process.env.NAUTOBOT === 'failure'
                 ? `#### Nautobot\n\n:x: The drawing was committed but the Nautobot write failed. See the [workflow run](${run}); comment \`/apply\` to retry.`
                 : `#### Nautobot\n\nNot written (sync is not enabled for this repo).`;
