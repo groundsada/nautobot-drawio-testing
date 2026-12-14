@@ -1899,6 +1899,38 @@ def test_a_block_that_grows_does_not_cover_its_own_note():
     ed = llm_edit.Edit(out)
     note = ed.objects("note")[0]
     assert ed.find("Blk2").get("id") == note.get("near")
+    # same when the note hangs off a DEVICE and the block that grows is a
+    # cluster nested beside it: nested blocks are obstacles too
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_device", "names": ["d7", "d8"], "role": "storage", "in": "Blk0", "ports": "Ethernet0-3"},
+        {"op": "add_cluster", "name": "Cl2", "in": "Blk0", "count": 3, "prefix": "c2-", "role": "dtn"},
+        {"op": "add_note", "text": "note 37", "near": "d8"},
+        {"op": "add_cluster", "name": "Cl7", "in": "Cl2", "count": 6, "prefix": "c7-", "role": "dtn"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_circuit_between_crowded_blocks_does_not_crash_the_router():
+    """Found by fuzzing: IndexError out of _route.leave() when the grid path
+    came back as a single point. A crash loses the whole edit; routing falls
+    back to drawio's own."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_cluster", "name": "Cl1", "in": "Blk0", "count": 5, "prefix": "c1-", "role": "dtn"},
+        {"op": "add_note", "text": "note 21", "near": "Cl1"},
+        {"op": "add_device", "names": ["d1", "d2", "d3", "d4"], "role": "border", "in": "Blk0",
+         "ports": "Ethernet0-5"},
+        {"op": "add_location", "name": "Blk5", "address": "598 Main St, Town"},
+        {"op": "add_location", "name": "Blk6"},
+        {"op": "add_circuit", "capacity": "100G", "from": "Blk6", "to": "Blk5"}])
+    assert "Traceback" not in r.stderr + r.stdout, (r.stderr + r.stdout)[-400:]
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
 
 
 # --------------------------------------------------------------- runner

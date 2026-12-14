@@ -717,6 +717,11 @@ def _route(root, a_id, b_id, start=None, goal=None):
     for p_, q in zip(path[1:], path[2:] + (None,)):
         if q is None or not ((pts[-1][0] == p_[0] == q[0]) or (pts[-1][1] == p_[1] == q[1])):
             pts.append(p_)
+    if len(pts) < 2:
+        # both ends at one grid point (blocks touching, or a note between
+        # them): nothing to trim, and leave() indexed past the path
+        return None
+
     def leave(r, path):
         """Where the path first crosses r's border: (exitX, exitY) and the
         index of the first point outside. Bends inside the shape itself are
@@ -2910,7 +2915,7 @@ class Edit:
         own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
         rects = [self.geo(o)[2:] for o in self.objects()
                  if o.get("kind") in ("location", "device", "note", "prefixes")
-                 and o.get("id") not in own and not o.get("parent_location") and o is not skip]
+                 and o.get("id") not in own and o is not skip]
         return rects + [b for _, b in self.fixed()]
 
     def beside(self, near, w, h, skip=None):
