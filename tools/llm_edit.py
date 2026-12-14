@@ -926,6 +926,7 @@ class Edit:
         self.ids = {el.get("id") for el in self.root.iter() if el.get("id")}
         self.errors, self.applied, self.log = [], 0, []
         self.new_callouts = []
+        self.grew = False
         # id -> fields the final lossless check may see changed; every other
         # existing shape must come out byte-identical
         self.allow = {}
@@ -2208,6 +2209,7 @@ class Edit:
             if "%s%d" % (stem, i) not in have:
                 names.append("%s%d" % (stem, i))
         before = len(self.log)
+        self.grew = True
         self.op_add_ports({"target": dev.get("id"), "ports": names})
         del self.log[before:]
         made = [p for p in self.ports_of(dev) if p.get("label") in names]
@@ -2989,6 +2991,12 @@ class Edit:
                 self.settle()
             self.settle_notes()
             self.claim_ports()
+            if self.grew:
+                # growing a device's ports grows its block, after the layout
+                # above had settled: blocks ended up on each other
+                self.grew = False
+                self.settle()
+                self.settle_notes()
             self.reroute()
             self.declutter()
             self.spread_labels()

@@ -1933,6 +1933,122 @@ def test_a_circuit_between_crowded_blocks_does_not_crash_the_router():
     assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
 
 
+
+def test_blocks_are_settled_again_after_ports_grow_them():
+    """Found by fuzzing, caused by growing a device's ports for a new link:
+    that grows its block AFTER the layout had settled, and two blocks ended
+    up on each other."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {
+            "op": "add_location",
+            "name": "Blk0"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk1",
+            "address": "660 Main St, Town"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk2"
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d0"
+            ],
+            "role": "border",
+            "in": "Blk1",
+            "ports": "Ethernet0-2"
+        },
+        {
+            "op": "add_cluster",
+            "name": "Cl6",
+            "in": "Blk2",
+            "count": 9,
+            "prefix": "c6-",
+            "role": "storage"
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d1"
+            ],
+            "role": "border",
+            "in": "Blk0",
+            "shape": "switch",
+            "ports": "Ethernet0-2"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "25G",
+            "line": "dashed"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk7",
+            "in": "Cl6",
+            "shape": "rounded",
+            "address": "926 Main St, Town"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "1G",
+            "vrf": "V1"
+        },
+        {
+            "op": "add_link",
+            "from": "d1",
+            "to": "d0",
+            "capacity": "40G"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "40G",
+            "count": 3,
+            "vlans": "10"
+        },
+        {
+            "op": "copy",
+            "target": "d0",
+            "count": 2
+        },
+        {
+            "op": "copy",
+            "target": "d2",
+            "count": 2
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d17",
+                "d18",
+                "d19"
+            ],
+            "role": "dtn",
+            "in": "Blk7",
+            "shape": "firewall"
+        },
+        {
+            "op": "add_link",
+            "from": "d4",
+            "to": "d19",
+            "capacity": "40G",
+            "count": 4
+        }
+    ])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
