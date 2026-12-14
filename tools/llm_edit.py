@@ -717,6 +717,11 @@ def _route(root, a_id, b_id, start=None, goal=None):
     for p_, q in zip(path[1:], path[2:] + (None,)):
         if q is None or not ((pts[-1][0] == p_[0] == q[0]) or (pts[-1][1] == p_[1] == q[1])):
             pts.append(p_)
+    if len(pts) < 2:
+        # both ends at one grid point (blocks touching, or a note between
+        # them): nothing to trim, and leave() indexed past the path
+        return None
+
     def leave(r, path):
         """Where the path first crosses r's border: (exitX, exitY) and the
         index of the first point outside. Bends inside the shape itself are
@@ -770,9 +775,23 @@ def _check_ip(v):
     return True
 
 
+_VRF = r"[A-Za-z0-9][A-Za-z0-9 ._&-]{0,39}"
+
+
+def _check_vrf(v):
+    """A VRF name for the whole link, or 'vid=name,vid=name' for one per VLAN
+    ("2018=LHCONE,2000=R&E"): a VRF is per VLAN on the ESnet trunks."""
+    if re.fullmatch(_VRF, v):
+        return True
+    pairs = [x.split("=", 1) for x in v.split(",")]
+    return all(len(p) == 2 and p[0].isdigit() and 1 <= int(p[0]) <= 4094
+               and re.fullmatch(_VRF, p[1]) for p in pairs) \
+        and len({p[0] for p in pairs}) == len(pairs)
+
+
 TYPED_ATTRS = {
     "vlans": _check_vlans,
-    "vrf": lambda v: bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}", v)),
+    "vrf": _check_vrf,
     "ip": _check_ip, "a_ip": _check_ip, "b_ip": _check_ip,
 }
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -907,6 +926,7 @@ class Edit:
         self.ids = {el.get("id") for el in self.root.iter() if el.get("id")}
         self.errors, self.applied, self.log = [], 0, []
         self.new_callouts = []
+        self.grew = False
         # id -> fields the final lossless check may see changed; every other
         # existing shape must come out byte-identical
         self.allow = {}
@@ -1405,6 +1425,20 @@ class Edit:
                 mover = b if gb[1] >= ga[1] else a
                 self.shift_block(mover, 0, oy)
             self.log.append("moved %s to make room" % self.name_of(mover))
+        # 60 pushes without settling: panels and blocks were chasing each
+        # other. Lay the free panels out in one row under the blocks (what
+        # place_panel does for a new one) and settle again, once.
+        if not getattr(self, "repacked", False):
+            self.repacked = True
+            panels = [o for o in self.objects() if o.get("kind") in ("note", "prefixes")
+                      and not o.get("near") and not o.get("pinned")]
+            tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
+            y, x = max((g[3] + g[5] for g in tops), default=110) + 40, 40
+            for o in panels:
+                g = self.geo(o)
+                self.shift(o, x - g[2], y - g[3])
+                x += g[4] + 40
+            self.settle()
 
     def claim_ports(self):
         """A link into a device with drawn ports plugs into real ones.
@@ -1506,6 +1540,9 @@ class Edit:
     def place_block(self):
         """Free spot for a new block: a new column right of everything."""
         xs = [self.geo(o) for o in self.objects("location") if not o.get("parent_location")]
+        # a note stuck beside a block is part of the row: a new block went
+        # right over it
+        xs += [self.geo(o) for o in self.objects() if o.get("kind") in ("note", "prefixes") and o.get("near")]
         if not xs:
             # the first block of a fresh diagram goes under the title; the
             # legend gives way if it is in the way (settle)
@@ -2172,6 +2209,7 @@ class Edit:
             if "%s%d" % (stem, i) not in have:
                 names.append("%s%d" % (stem, i))
         before = len(self.log)
+        self.grew = True
         self.op_add_ports({"target": dev.get("id"), "ports": names})
         del self.log[before:]
         made = [p for p in self.ports_of(dev) if p.get("label") in names]
@@ -2858,16 +2896,36 @@ class Edit:
                         % ("note" if look == "note" else look + " panel",
                            " %s" % o.get("title") if o.get("title") else ""))
 
-    def beside(self, near, w, h):
+    def settle_notes(self):
+        """A note beside a block is moved again when the block grew over it
+        (a cluster added later) or the legend dropped onto it. Found by
+        fuzzing: settle() only knew about blocks and free panels."""
+        for o in self.objects("note"):
+            near = self.get(o.get("near")) if o.get("near") else None
+            if near is None or near.get("source"):
+                continue
+            x, y, w, h = self.geo(o)[2:]
+            rects = self.beside_obstacles(near, o)
+            if near.get("kind") == "location":
+                rects.append(self.geo(near)[2:])
+            if any(x < rx + rw and rx < x + w and y < ry + rh and ry < y + h
+                   for rx, ry, rw, rh in rects):
+                nx, ny = self.beside(near, w, h, skip=o)
+                self.shift(o, nx - x, ny - y)
+
+    def beside_obstacles(self, near, skip=None):
+        own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
+        rects = [self.geo(o)[2:] for o in self.objects()
+                 if o.get("kind") in ("location", "device", "note", "prefixes")
+                 and o.get("id") not in own and o is not skip]
+        return rects + [b for _, b in self.fixed()]
+
+    def beside(self, near, w, h, skip=None):
         """A free spot for a w x h note next to `near`: right of it, then
         below, left, above. Always right of it landed a booth's note on the
         NOC block beside it, and the whole edit failed on the overlap."""
         _, _, x, y, nw, nh = self.geo(near)
-        own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
-        rects = [self.geo(o)[2:] for o in self.objects()
-                 if o.get("kind") in ("location", "device", "note", "prefixes")
-                 and o.get("id") not in own and not o.get("parent_location")]
-        rects += [b for _, b in self.fixed()]
+        rects = self.beside_obstacles(near, skip)
         for cx, cy in ((x + nw + 12, y), (x, y + nh + 12), (x - w - 12, y), (x, y - h - 12)):
             if cx < 0 or cy < 0:
                 continue
@@ -2931,7 +2989,14 @@ class Edit:
                     self.place_panel(o, {}, self.callout_x(links))
             if self.new_callouts:
                 self.settle()
+            self.settle_notes()
             self.claim_ports()
+            if self.grew:
+                # growing a device's ports grows its block, after the layout
+                # above had settled: blocks ended up on each other
+                self.grew = False
+                self.settle()
+                self.settle_notes()
             self.reroute()
             self.declutter()
             self.spread_labels()
@@ -2962,7 +3027,12 @@ class Edit:
         top of each other at its middle. A label sits at a fraction of its
         line (mxGeometry x, -1..1); this tries the middle first, then steps
         out both ways. Only labels of lines this plan touched move."""
+        # devices are obstacles too (an icon's name hangs under it): trunk
+        # labels printed across acc-b1 and the spine names
         boxes, todo = [], []
+        for d in self.objects("device"):
+            x, y, w, h = self.geo(d)[2:]
+            boxes.append((x, y, w, h + (ICON_LABEL if d.get("icon") else 0)))
         for o in self.objects():
             if o.get("kind") not in ("link", "circuit"):
                 continue
