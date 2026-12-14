@@ -59,7 +59,11 @@ SAFE_KIND = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
 # WCnn on the SC26 poster; other diagrams name circuits their own way
 # (ESNET-BOST-1). Still a closed charset: the id becomes a Nautobot cid.
 SAFE_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{1,31}$")
-SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}$")
+# Letters in any script and the punctuation real site names carry ("R&D
+# Lab", "AT&T PoP", "Zürich"); never < > or ':', which the html labels and
+# the device:port selectors would misread. "compute-" is a prefix the model
+# meant to number, not a name.
+SAFE_NAME = re.compile(r"^[^\W_][\w .&()/,+'-]{0,47}(?<![-. ])$")
 
 # device fill/stroke by role; the tool authors these, never the model
 ROLE_STYLE = {
@@ -72,9 +76,15 @@ ROLE_STYLE = {
 # rows inside a block, nearest the uplink first; a role not listed gets its
 # own row after these (a firewall was put below the servers, so the inserted
 # hop's uplink ran through the whole cluster)
-TIER = ["border", "edge", "router", "firewall", "load_balancer", "loadbalancer", "gateway", "spine",
-        "switch", "leaf", "tor", "module", "dtn", "server", "compute", "storage", "host"]
+# A campus came out with its access switches above the distribution layer:
+# unknown roles were sorted alphabetically. They now keep the order they were
+# added in, and a role naming a known tier ("border_leaf") sits in that tier.
+TIER = ["internet", "border", "edge", "router", "firewall", "load_balancer", "loadbalancer",
+        "gateway", "core", "spine", "aggregation", "distribution", "switch", "leaf", "access",
+        "tor", "wireless", "ap", "module", "login", "dtn", "server", "compute", "storage", "host"]
 DEV_W, DEV_H, GAP_X, GAP_Y, HEAD = 104, 40, 14, 46, 52
+# new top-level blocks fill a row this wide, then start the next one
+PAGE_W = 1700
 ANCHOR = 0.68
 # id -> fields the last apply was allowed to change (geometry of devices the
 # layout moved, the style of a restyled edge, ...); the final lossless check
@@ -87,7 +97,9 @@ LOG = []
 # blocks. These keep the poster's ordering and colours at page scale, and the
 # capacity is ALSO written as an explicit `capacity` attribute on the circuit,
 # so extraction reads it as declared data rather than inferring from width.
-# An unknown capacity is refused -- the tool will not invent a look.
+# A speed between these tiers (1G, 40G, 200G) is drawn like the tier below
+# it: cap_style(). Refusing them made the model "fix" a 1G circuit to 10G
+# and a 200G bundle to 2x100G, inventing the very value it was told.
 CAPACITY_STYLE = {
     "10G":   (2, "#64748b"),
     "25G":   (3, "#0891b2"),
@@ -98,6 +110,33 @@ CAPACITY_STYLE = {
     "1.6T":  (12, "#db2777"),
     "2.4T":  (14, "#d97706"),
 }
+
+CAP_RE = re.compile(r"^(\d+(?:\.\d+)?)([MGT])$")
+
+
+def cap_gbps(cap):
+    m = CAP_RE.match(str(cap or ""))
+    if not m:
+        return None
+    return float(m.group(1)) * {"M": 0.001, "G": 1, "T": 1000}[m.group(2)]
+
+
+# the real port/service speeds; "999G" is still refused
+SPEEDS = ["100M", "1G", "2.5G", "5G", "10G", "25G", "40G", "50G", "100G", "200G", "400G",
+          "800G", "1.2T", "1.6T", "2.4T", "3.2T"]
+
+
+def cap_style(cap):
+    """(width, colour) for any real speed: its own tier, else the one below
+    it, thinner still under 10G."""
+    if cap in CAPACITY_STYLE:
+        return CAPACITY_STYLE[cap]
+    g = cap_gbps(cap)
+    below = [k for k in CAPACITY_STYLE if cap_gbps(k) <= g]
+    if not below:
+        return (1, CAPACITY_STYLE["10G"][1])
+    return CAPACITY_STYLE[max(below, key=cap_gbps)]
+
 
 SYS = open(HERE / "llm_edit_prompt.md").read()
 OWN_KINDS = {"location", "device", "link", "circuit", "note", "port", "logo",
@@ -448,14 +487,21 @@ def _layout(root, loc):
     # device, in the tier of the devices it holds: the data-mover group sits
     # in the server row, under the switch it hangs off
     kids = [o for o in objs if o.get("kind") == "location" and o.get("parent_location") == lid]
+    def known(role):
+        role = role or ""
+        if role in TIER:
+            return role
+        words = re.split(r"[^a-z0-9]+", role.lower())
+        return next((t for t in TIER if t in words), role)
+
     def tier(o):
         if o.get("kind") == "device":
-            return o.get("role")
-        roles = [d.get("role") for d in objs
+            return known(o.get("role"))
+        roles = [known(d.get("role")) for d in objs
                  if d.get("kind") == "device" and d.get("location") == o.get("id")]
         return max(set(roles), key=roles.count) if roles else "~block"
     items = devs + kids
-    order = TIER + sorted({tier(d) for d in items} - set(TIER))
+    order = TIER + [t for t in dict.fromkeys(tier(d) for d in items) if t not in TIER]
     rows = [[d for d in items if tier(d) == t] for t in order]
     rows = [r for r in rows if r]
     # "columns" wraps a long row: 8 storage nodes as a 4x2 grid, not a strip
@@ -467,6 +513,30 @@ def _layout(root, loc):
     halo = {d.get("id"): (_halo(root, d) if d.get("kind") == "device" else (0, 0))
             for d in items}
     size = lambda d, k, dflt: float(d.find("mxCell/mxGeometry").get(k) or dflt)
+    if cols <= 0:
+        # with no columns asked for, a row wraps before it outgrows the
+        # page: seven sites nested in a cloud made it 5800px wide. A cloud
+        # uses only the middle of its box, so its rows wrap sooner.
+        limit = (PAGE_W - 120) * (CLOUD_W if loc.get("shape") == "cloud" else 1)
+        wrapped = []
+        for r in rows:
+            cur, w = [], 0
+            for d in r:
+                dw = size(d, "width", DEV_W) + GAP_X
+                if cur and w + dw > limit:
+                    wrapped.append(cur)
+                    cur, w = [], 0
+                cur.append(d)
+                w += dw
+            wrapped.append(cur)
+        rows = wrapped
+    # an icon's name is wider than the icon: 'br-portland-r1' wrapped to
+    # three lines under a 64px router. The name gets its room in the row.
+    for d in items:
+        if d.get("icon"):
+            spill = (7.2 * len(d.get("label") or "") - size(d, "width", DEV_W)) / 2
+            hx, hy = halo[d.get("id")]
+            halo[d.get("id")] = (max(hx, spill), hy)
     wid = lambda d: size(d, "width", DEV_W) + 2 * halo[d.get("id")][0]
     # an icon's name is printed under it: without room for it, the uplink to
     # the row below ran through 'border-1'
@@ -532,6 +602,24 @@ def _layout(root, loc):
     return moved
 
 
+def _along(path, f):
+    """The point at relative position f (-1..1, 0 the middle) along a
+    polyline, as drawio places an edge label."""
+    if len(path) < 2:
+        return None
+    segs = [(p, q, abs(q[0] - p[0]) + abs(q[1] - p[1])) for p, q in zip(path, path[1:])]
+    total = sum(s[2] for s in segs)
+    if not total:
+        return path[0]
+    d = total * (f + 1) / 2
+    for p, q, n in segs:
+        if d <= n and n:
+            t = d / n
+            return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+        d -= n
+    return path[-1]
+
+
 def _halo(root, dev):
     """Room (x, y) that a device's port labels take up outside its box."""
     sides = {o.get("side") for o in root.iter("object")
@@ -566,10 +654,18 @@ def _route(root, a_id, b_id, start=None, goal=None):
     obst = [rect(o) for o in objs.values()
             if o.get("kind") in ("location", "device", "note", "prefixes")
             and o.get("id") not in own]
+    top = None
     for c in root.iter("mxCell"):
         if c.get("id") in ("legend", "title", "subtitle"):
             g = c.find("mxGeometry")
-            obst.append(tuple(float(g.get(k, 0)) for k in ("x", "y", "width", "height")))
+            box = tuple(float(g.get(k, 0)) for k in ("x", "y", "width", "height"))
+            obst.append(box)
+            if c.get("id") != "legend":
+                top = max(top or 0, box[1] + box[3])
+    if top is not None:
+        # nothing runs above the title: seven LHCONE circuits took the free
+        # corridor along the page's top edge, over the title
+        obst.append((-100000, -100000, 200000, 100000 + top - pad))
     ra, rb = rect(a), rect(b)
     ca = (ra[0] + ra[2] / 2, ra[1] + ra[3] / 2)
     cb = (rb[0] + rb[2] / 2, rb[1] + rb[3] / 2)
@@ -621,6 +717,11 @@ def _route(root, a_id, b_id, start=None, goal=None):
     for p_, q in zip(path[1:], path[2:] + (None,)):
         if q is None or not ((pts[-1][0] == p_[0] == q[0]) or (pts[-1][1] == p_[1] == q[1])):
             pts.append(p_)
+    if len(pts) < 2:
+        # both ends at one grid point (blocks touching, or a note between
+        # them): nothing to trim, and leave() indexed past the path
+        return None
+
     def leave(r, path):
         """Where the path first crosses r's border: (exitX, exitY) and the
         index of the first point outside. Bends inside the shape itself are
@@ -674,9 +775,23 @@ def _check_ip(v):
     return True
 
 
+_VRF = r"[A-Za-z0-9][A-Za-z0-9 ._&-]{0,39}"
+
+
+def _check_vrf(v):
+    """A VRF name for the whole link, or 'vid=name,vid=name' for one per VLAN
+    ("2018=LHCONE,2000=R&E"): a VRF is per VLAN on the ESnet trunks."""
+    if re.fullmatch(_VRF, v):
+        return True
+    pairs = [x.split("=", 1) for x in v.split(",")]
+    return all(len(p) == 2 and p[0].isdigit() and 1 <= int(p[0]) <= 4094
+               and re.fullmatch(_VRF, p[1]) for p in pairs) \
+        and len({p[0] for p in pairs}) == len(pairs)
+
+
 TYPED_ATTRS = {
     "vlans": _check_vlans,
-    "vrf": lambda v: bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}", v)),
+    "vrf": _check_vrf,
     "ip": _check_ip, "a_ip": _check_ip, "b_ip": _check_ip,
 }
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -811,6 +926,7 @@ class Edit:
         self.ids = {el.get("id") for el in self.root.iter() if el.get("id")}
         self.errors, self.applied, self.log = [], 0, []
         self.new_callouts = []
+        self.grew = False
         # id -> fields the final lossless check may see changed; every other
         # existing shape must come out byte-identical
         self.allow = {}
@@ -843,7 +959,13 @@ class Edit:
                              or o.get("circuit") == ref)]
         if len(hits) == 1:
             return hits[0]
-        if not hits:
+        if not hits and not ref:
+            # "no location named ''" sent the model hunting for a block
+            # called '' twice; what it left out was the block itself
+            self.errors.append("no %s given (a device needs \"in\": the block it sits in)"
+                               % "/".join(kinds or ["object"]) if kinds == ["location"] else
+                               "no %s given" % "/".join(kinds or ["object"]))
+        elif not hits:
             self.errors.append("no %s named %r" % ("/".join(kinds or ["object"]), ref))
         else:
             self.errors.append("%r is ambiguous (%s)" % (ref, [h.get("id") for h in hits]))
@@ -949,8 +1071,8 @@ class Edit:
         return True
 
     def ok_capacity(self, cap):
-        if cap not in CAPACITY_STYLE:
-            self.errors.append("unknown capacity %r (have %s)" % (cap, sorted(CAPACITY_STYLE)))
+        if cap not in SPEEDS:
+            self.errors.append("unknown capacity %r (have %s)" % (cap, ", ".join(SPEEDS)))
             return False
         return True
 
@@ -1005,7 +1127,9 @@ class Edit:
         same = (a.get("location") or a.get("id")) == (b.get("location") or b.get("id"))
         nested = same and any(o.get("parent_location") == a.get("location")
                               for o in self.objects("location"))
-        if "device" in (a.get("kind"), b.get("kind")) and (not same or nested):
+        # block to block too: six HQ-to-branch circuits ran straight along
+        # one line through every branch block between
+        if not same or nested:
             routed = _route(self.root, a.get("id"), b.get("id"))
             if routed:
                 (ex, ey), (nx, ny), bends = routed
@@ -1071,8 +1195,15 @@ class Edit:
                 ET.SubElement(arr, "mxPoint", {"x": str(int(x)), "y": str(int(y))})
         self.touch(obj.get("id"), "style", "geo")
 
+    def nested_in(self, a, b):
+        """True when one end sits inside the other: a circuit from each LHCONE
+        site's router to the cloud the model had nested the sites in looped
+        back into its own block."""
+        up = lambda o: set(_ancestors(self.root, o.get("location") or o.get("id")))
+        return b.get("id") in up(a) or a.get("id") in up(b)
+
     def draw_edge(self, kind, a, b, cap, extra, label, label_style, width):
-        colour = CAPACITY_STYLE[cap][1]
+        colour = cap_style(cap)[1]
         eid = self.fresh(extra.pop("_prefix"))
         obj = ET.SubElement(self.holder, "object", dict(
             {"id": eid, "label": "", "kind": kind, "capacity": cap,
@@ -1102,7 +1233,7 @@ class Edit:
     def edge_look(self, obj):
         """Re-derive an edge's stroke and label from its capacity/count."""
         cap = obj.get("capacity")
-        width, colour = CAPACITY_STYLE[cap]
+        width, colour = cap_style(cap)
         if obj.get("kind") == "link":
             width = max(2, width - 2)
         if obj.get("weight"):
@@ -1240,33 +1371,35 @@ class Edit:
                 # the legend and title stay put; a block on them moves off
                 for a in locs:
                     ra = self.geo(a)[2:]
-                    for fx, fy, fw, fh in self.fixed():
+                    for kind, (fx, fy, fw, fh) in self.fixed():
                         ox = min(ra[0] + ra[2], fx + fw) - max(ra[0], fx) + gap
                         oy = min(ra[1] + ra[3], fy + fh) - max(ra[1], fy) + gap
                         if ox > gap and oy > gap:
-                            hit = (None, a, ox, oy)
+                            hit = (kind, a, ox, oy)
                             break
                     if hit:
                         break
             if not hit:
                 return
             a, b, ox, oy = hit
-            if a is None:
-                # furniture gives way: the legend drops below the block, a
-                # block on the title moves down (the title stays the title)
-                bx, by, bw, bh = self.geo(b)[2:]
+            if a == "legend":
+                # the legend drops below EVERYTHING at once: dropping it just
+                # below the block it hit ping-ponged it between a campus's
+                # three stacked blocks until the loop gave up on top of one
+                bottom = max(self.geo(o)[3] + self.geo(o)[5] for o in locs)
                 leg = [c for c in self.holder.findall("mxCell")
                        if (c.get("id") or "").startswith("legend") and c.get("parent") == "1"]
-                ly = min((float(c.find("mxGeometry").get("y")) for c in leg), default=None)
-                if leg and ly is not None and ly > 100:
-                    dy = by + bh + 40 - ly
-                    for c in leg:
-                        g = c.find("mxGeometry")
-                        g.set("y", str(int(float(g.get("y")) + dy)))
-                        self.touch(c.get("id"), "geo")
-                    self.log.append("moved the legend below %s" % self.name_of(b))
-                else:
-                    self.shift_block(b, 0, oy)
+                ly = min(float(c.find("mxGeometry").get("y")) for c in leg)
+                for c in leg:
+                    g = c.find("mxGeometry")
+                    g.set("y", str(int(float(g.get("y")) + bottom + 40 - ly)))
+                    self.touch(c.get("id"), "geo")
+                self.log.append("moved the legend below the blocks")
+                continue
+            if a == "title":
+                # a block on the title moves down (the title stays the title);
+                # it used to move the legend instead and leave the cloud there
+                self.shift_block(b, 0, oy)
                 continue
             ga, gb = self.geo(a), self.geo(b)
             if (a in panels) != (b in panels):
@@ -1292,6 +1425,20 @@ class Edit:
                 mover = b if gb[1] >= ga[1] else a
                 self.shift_block(mover, 0, oy)
             self.log.append("moved %s to make room" % self.name_of(mover))
+        # 60 pushes without settling: panels and blocks were chasing each
+        # other. Lay the free panels out in one row under the blocks (what
+        # place_panel does for a new one) and settle again, once.
+        if not getattr(self, "repacked", False):
+            self.repacked = True
+            panels = [o for o in self.objects() if o.get("kind") in ("note", "prefixes")
+                      and not o.get("near") and not o.get("pinned")]
+            tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
+            y, x = max((g[3] + g[5] for g in tops), default=110) + 40, 40
+            for o in panels:
+                g = self.geo(o)
+                self.shift(o, x - g[2], y - g[3])
+                x += g[4] + 40
+            self.settle()
 
     def claim_ports(self):
         """A link into a device with drawn ports plugs into real ones.
@@ -1314,7 +1461,13 @@ class Edit:
                     used.update(x.strip() for x in (l.get(k) or "").split(","))
                 free = [p for p in self.ports_of(dev) if p.get("label") not in used]
                 if len(free) < n:
-                    continue
+                    # a device drawn with 10 ports, all taken, used to get a
+                    # made-up "to spine-3" interface in Nautobot while the
+                    # picture still showed 10: grow the drawn row instead
+                    grown = self.grow_ports(dev, n - len(free))
+                    if not grown:
+                        continue
+                    free += grown
                 _, _, dx, dy, _, _ = self.geo(dev)
                 px, py = self.geo(peer)[:2]
                 def dist(p):
@@ -1327,7 +1480,7 @@ class Edit:
                     edge.get("id"), dev.get("label"), ",".join(pick)))
 
     def fixed(self):
-        """Boxes of the page furniture: title, subtitle, legend (as one box)."""
+        """(kind, box) of the page furniture: title, subtitle, legend (as one box)."""
         out, leg = [], []
         for c in self.holder.findall("mxCell"):
             g = c.find("mxGeometry")
@@ -1337,11 +1490,11 @@ class Edit:
             if (c.get("id") or "").startswith("legend"):
                 leg.append(box)
             elif c.get("id") in ("title", "subtitle"):
-                out.append(box)
+                out.append(("title", box))
         if leg:
             x0, y0 = min(b[0] for b in leg), min(b[1] for b in leg)
-            out.append((x0, y0, max(b[0] + b[2] for b in leg) - x0,
-                        max(b[1] + b[3] for b in leg) - y0))
+            out.append(("legend", (x0, y0, max(b[0] + b[2] for b in leg) - x0,
+                                   max(b[1] + b[3] for b in leg) - y0)))
         return out
 
     def declutter(self):
@@ -1363,8 +1516,15 @@ class Edit:
                 key = (frozenset((a.get("location"), b.get("location"))), l.get("capacity"))
                 groups.setdefault(key, []).append(l)
         for (_, cap), links in groups.items():
+            seen = set()
             for l in links:
                 text = "" if len(links) >= 4 else self.edge_text(l)
+                # two trunks from one switch said "10G · VLAN 10,20,30" on
+                # top of each other: the same text between the same blocks
+                # is shown once
+                if text in seen:
+                    text = ""
+                seen.add(text)
                 for lbl in self.labels_of(l.get("id")):
                     if (lbl.get("value") or "") != text:
                         lbl.set("value", text)
@@ -1380,6 +1540,9 @@ class Edit:
     def place_block(self):
         """Free spot for a new block: a new column right of everything."""
         xs = [self.geo(o) for o in self.objects("location") if not o.get("parent_location")]
+        # a note stuck beside a block is part of the row: a new block went
+        # right over it
+        xs += [self.geo(o) for o in self.objects() if o.get("kind") in ("note", "prefixes") and o.get("near")]
         if not xs:
             # the first block of a fresh diagram goes under the title; the
             # legend gives way if it is in the way (settle)
@@ -1387,7 +1550,15 @@ class Edit:
         # the legend is not a column: right of it put a new diagram's second
         # block past the page edge. settle() moves the legend if they meet.
         right = max(g[2] + g[4] for g in xs)
-        return right + 80, 110
+        # the row being filled is the lowest one
+        top = max(g[3] for g in xs)
+        row = [g for g in xs if g[3] + g[5] > top]
+        right = max(g[2] + g[4] for g in row)
+        if right + 80 + 320 <= PAGE_W:
+            return right + 80, max(110, min(g[3] for g in row))
+        # a full row wraps: six branch offices and seven LHCONE sites made
+        # one 4000px strip, every circuit along a single line through them
+        return 40, max(g[3] + g[5] for g in xs) + 80
 
     def place(self, o, e):
         """Move a block, note or logo to x/y or next to something."""
@@ -1488,6 +1659,12 @@ class Edit:
             self.add_device(dict(e, name=name))
 
     def add_device(self, e):
+        if e.get("count"):
+            # the model wrote {"name":"compute-","count":64} and got one
+            # device called 'compute-'
+            self.errors.append("add_device has no count: give names:[...], "
+                               "or use add_cluster (count/prefix) or copy")
+            return None
         name, role = e.get("name"), str(e.get("role") or "").lower()
         okn = self.ok_name(name, "device")
         if not SAFE_KIND.match(role):
@@ -1595,7 +1772,7 @@ class Edit:
                                    % (dev.get("label"), ", ".join(missing)))
         if not okc:
             return None
-        width = max(2, CAPACITY_STYLE[cap][0] - 2)
+        width = max(2, cap_style(cap)[0] - 2)
         obj = self.draw_edge("link", a, b, cap, dict(attrs, count=str(n), _prefix="link"),
                              "", "edgeLabel;html=1;fontSize=11;fontColor=#334155;"
                              "labelBackgroundColor=#ffffff;%.0s", width)
@@ -1611,6 +1788,24 @@ class Edit:
 
     def op_add_circuit(self, e):
         cid = str(e.get("circuit") or "")
+        derived = False
+        if not cid:
+            # no id given: the model made up CIR-HQ-SEA and LHCONE-UcSD. The
+            # tool names it from its two ends instead, says so, and marks it,
+            # so the real id can replace it (update rename) without anyone
+            # mistaking the placeholder for a provider's circuit id.
+            a = self.find(e.get("from"), ["location", "device"])
+            b = self.find(e.get("to"), ["location", "device"])
+            if a is None or b is None:
+                return
+            slug = lambda o: re.sub(r"[^A-Za-z0-9]+", "-", o.get("label") or "").strip("-")
+            base = ("%s-%s" % (slug(a), slug(b)))[:28].strip("-") or "circuit"
+            if not base[0].isalpha():
+                base = "C-" + base[:26]
+            cid, n = base, 2
+            while any(o.get("circuit") == cid for o in self.objects()):
+                cid, n = "%s-%d" % (base, n), n + 1
+            derived = True
         if not SAFE_ID.match(cid):
             self.errors.append("bad circuit id %r" % cid)
             return
@@ -1624,9 +1819,16 @@ class Edit:
         for k in ("vlans", "vrf", "provider"):
             if e.get(k) not in (None, ""):
                 extra[k] = e[k]
+        if derived:
+            extra["cid_source"] = "derived"
         attrs = self.clean_attrs(extra)
         look = self.line_look(e.get("line"))
         if a is None or b is None or not okc or look is None:
+            return
+        if self.nested_in(a, b):
+            self.errors.append("%r is inside %r: a circuit joins things side by side "
+                               "(put the block beside it, not in it)"
+                               % (a.get("label"), b.get("label")))
             return
         cap = e["capacity"]
         obj = self.draw_edge("circuit", a, b, cap,
@@ -1634,13 +1836,16 @@ class Edit:
                              "%s · %s" % (cid, cap),
                              "edgeLabel;html=1;fontSize=12;fontStyle=1;fontColor=#0f172a;"
                              "labelBackgroundColor=#ffffff;labelBorderColor=%s;"
-                             "spacingLeft=6;spacingRight=6;", CAPACITY_STYLE[cap][0])
+                             "spacingLeft=6;spacingRight=6;", cap_style(cap)[0])
         if look:
             obj.set("line", str(e.get("line")).lower())
             cell = obj.find("mxCell")
             cell.set("style", _style_set(cell.get("style"), **look))
         self.edge_look(obj)
         self.log.append("added circuit %s" % self.edge_text(obj))
+        if derived:
+            self.log.append("! no circuit id given: named %s from its ends; rename it to "
+                            "the real id" % cid)
 
     op_add_edge = op_add_circuit
 
@@ -1989,6 +2194,30 @@ class Edit:
                 len(names), dev.get("label"), names[0],
                 "..%s" % names[-1] if len(names) > 1 else ""))
 
+    def grow_ports(self, dev, n):
+        """Add n more ports to a device, continuing its own naming."""
+        have = [p.get("label") for p in self.ports_of(dev)]
+        if not have or len(have) + n > MAX_PORTS:
+            return []
+        m = re.fullmatch(r"(.*?)(\d+)", have[-1])
+        if not m:
+            return []
+        stem, last = m.group(1), int(m.group(2))
+        names, i = [], last
+        while len(names) < n:
+            i += 1
+            if "%s%d" % (stem, i) not in have:
+                names.append("%s%d" % (stem, i))
+        before = len(self.log)
+        self.grew = True
+        self.op_add_ports({"target": dev.get("id"), "ports": names})
+        del self.log[before:]
+        made = [p for p in self.ports_of(dev) if p.get("label") in names]
+        if made:
+            self.log.append("grew %s to fit the new link(s): %s" % (
+                dev.get("label"), ", ".join(names)))
+        return made
+
     def remove_ports(self, dev, names):
         if dev is None:
             return
@@ -2150,7 +2379,7 @@ class Edit:
     def op_place(self, e):
         for o in self.select(e.get("target"), ["location", "note", "logo", "prefixes"]):
             if self.place(o, e):
-                self.log.append("placed %s" % (o.get("label") or o.get("id")))
+                self.log.append("placed %s" % self.name_of(o))
 
     def op_set_shape(self, e):
         shape = str(e.get("shape") or e.get("icon") or "").lower().replace(" ", "_")
@@ -2180,7 +2409,7 @@ class Edit:
             g = cell.find("mxGeometry")
             fill = ROLE_STYLE.get(o.get("role"), DEFAULT_ROLE)[0]
             if SHAPES[shape]:
-                cell.set("style", ("shape=%s;html=1;whiteSpace=wrap;fontFamily=Helvetica;"
+                cell.set("style", ("shape=%s;html=1;whiteSpace=nowrap;fontFamily=Helvetica;"
                                    "fontSize=12;fontStyle=1;fontColor=#0f172a;fillColor=%s;"
                                    "strokeColor=#ffffff;verticalLabelPosition=bottom;"
                                    "verticalAlign=top;labelPosition=center;align=center;"
@@ -2295,11 +2524,22 @@ class Edit:
         if taken:
             self.errors.append("device(s) %s already exist" % taken[:4])
             return
-        loc = self.op_add_location({"name": e.get("name"), "in": e.get("in"),
-                                    "shape": e.get("block_shape") or "group",
-                                    "columns": e.get("columns") or (4 if len(names) > 4 else None),
-                                    "fill": e.get("fill"), "stroke": e.get("stroke"),
-                                    "description": e.get("description")})
+        # the model often adds the block first and then the cluster of the
+        # same name; the 32 compute nodes were lost to "already exists"
+        same = [o for o in self.objects("location")
+                if (o.get("label") or "").strip() == str(e.get("name") or "").strip()]
+        if same and not any(d.get("location") == same[0].get("id")
+                            for d in self.objects("device")):
+            loc = same[0]
+            if len(names) > 4 and not loc.get("columns"):
+                loc.set("columns", str(e.get("columns") or 4))
+                self.touch(loc.get("id"), "label")
+        else:
+            loc = self.op_add_location({"name": e.get("name"), "in": e.get("in"),
+                                        "shape": e.get("block_shape") or "group",
+                                        "columns": e.get("columns") or (4 if len(names) > 4 else None),
+                                        "fill": e.get("fill"), "stroke": e.get("stroke"),
+                                        "description": e.get("description")})
         if loc is None:
             return
         mark = len(self.log)
@@ -2635,8 +2875,7 @@ class Edit:
             px = sx + float(st.get("exitX", 0.5)) * sw
             x, y = (px + tx) / 2 - 90, py - 48
         elif near is not None:
-            _, _, x, y, w, h = self.geo(near)
-            x, y = x + w + 12, y
+            x, y = self.beside(near, width, 20 + (15 if look == "note" else 16) * lines)
         else:
             x, y = 40, 930
         o = ET.SubElement(self.holder, "object", {
@@ -2656,6 +2895,45 @@ class Edit:
         self.log.append("added %s%s (drawing only, not synced to Nautobot)"
                         % ("note" if look == "note" else look + " panel",
                            " %s" % o.get("title") if o.get("title") else ""))
+
+    def settle_notes(self):
+        """A note beside a block is moved again when the block grew over it
+        (a cluster added later) or the legend dropped onto it. Found by
+        fuzzing: settle() only knew about blocks and free panels."""
+        for o in self.objects("note"):
+            near = self.get(o.get("near")) if o.get("near") else None
+            if near is None or near.get("source"):
+                continue
+            x, y, w, h = self.geo(o)[2:]
+            rects = self.beside_obstacles(near, o)
+            if near.get("kind") == "location":
+                rects.append(self.geo(near)[2:])
+            if any(x < rx + rw and rx < x + w and y < ry + rh and ry < y + h
+                   for rx, ry, rw, rh in rects):
+                nx, ny = self.beside(near, w, h, skip=o)
+                self.shift(o, nx - x, ny - y)
+
+    def beside_obstacles(self, near, skip=None):
+        own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
+        rects = [self.geo(o)[2:] for o in self.objects()
+                 if o.get("kind") in ("location", "device", "note", "prefixes")
+                 and o.get("id") not in own and o is not skip]
+        return rects + [b for _, b in self.fixed()]
+
+    def beside(self, near, w, h, skip=None):
+        """A free spot for a w x h note next to `near`: right of it, then
+        below, left, above. Always right of it landed a booth's note on the
+        NOC block beside it, and the whole edit failed on the overlap."""
+        _, _, x, y, nw, nh = self.geo(near)
+        rects = self.beside_obstacles(near, skip)
+        for cx, cy in ((x + nw + 12, y), (x, y + nh + 12), (x - w - 12, y), (x, y - h - 12)):
+            if cx < 0 or cy < 0:
+                continue
+            if not any(cx < rx + rw and rx < cx + w and cy < ry + rh and ry < cy + h
+                       for rx, ry, rw, rh in rects):
+                return cx, cy
+        # nowhere free beside it: under everything
+        return x, max(r[1] + r[3] for r in rects + [(x, y, nw, nh)]) + 24
 
     def snapshot(self):
         return (copy.deepcopy(self.root), set(self.ids),
@@ -2711,10 +2989,88 @@ class Edit:
                     self.place_panel(o, {}, self.callout_x(links))
             if self.new_callouts:
                 self.settle()
+            self.settle_notes()
             self.claim_ports()
+            if self.grew:
+                # growing a device's ports grows its block, after the layout
+                # above had settled: blocks ended up on each other
+                self.grew = False
+                self.settle()
+                self.settle_notes()
             self.reroute()
             self.declutter()
+            self.spread_labels()
         return self.errors
+
+    def edge_path(self, obj):
+        """The drawn polyline of a link/circuit in page coordinates."""
+        a, b = self.get(obj.get("source")), self.get(obj.get("target"))
+        cell = obj.find("mxCell")
+        if a is None or b is None or cell is None:
+            return []
+        st = dict(kv.split("=", 1) for kv in (cell.get("style") or "").split(";") if "=" in kv)
+
+        def end(o, kx, ky):
+            _, _, x, y, w, h = self.geo(o)
+            try:
+                return (x + float(st[kx]) * w, y + float(st[ky]) * h)
+            except (KeyError, ValueError):
+                return (x + w / 2, y + h / 2)
+        pts = [(float(p.get("x", 0)), float(p.get("y", 0)))
+               for p in cell.findall("mxGeometry/Array/mxPoint")]
+        return [end(a, "exitX", "exitY")] + pts + [end(b, "entryX", "entryY")]
+
+    def spread_labels(self):
+        """Slide a new line's label along it until it clears the others.
+
+        Seven LHCONE circuits shared one corridor and printed their names on
+        top of each other at its middle. A label sits at a fraction of its
+        line (mxGeometry x, -1..1); this tries the middle first, then steps
+        out both ways. Only labels of lines this plan touched move."""
+        # devices are obstacles too (an icon's name hangs under it): trunk
+        # labels printed across acc-b1 and the spine names
+        boxes, todo = [], []
+        for d in self.objects("device"):
+            x, y, w, h = self.geo(d)[2:]
+            boxes.append((x, y, w, h + (ICON_LABEL if d.get("icon") else 0)))
+        for o in self.objects():
+            if o.get("kind") not in ("link", "circuit"):
+                continue
+            path = self.edge_path(o)
+            for lbl in self.labels_of(o.get("id")):
+                if not lbl.get("value"):
+                    continue
+                w, h = 6.5 * len(lbl.get("value")) + 8, 16
+                if o.get("id") in self.allow:
+                    todo.append((o, lbl, path, w, h))
+                else:
+                    x = float(lbl.find("mxGeometry").get("x") or 0)
+                    p = _along(path, x)
+                    if p:
+                        boxes.append((p[0] - w / 2, p[1] - h / 2, w, h))
+        hit = lambda r: any(r[0] < b[0] + b[2] and b[0] < r[0] + r[2] and
+                            r[1] < b[1] + b[3] and b[1] < r[1] + r[3] for b in boxes)
+        for o, lbl, path, w, h in todo:
+            g = lbl.find("mxGeometry")
+            best = None
+            # where it is now first: a label that is clear stays put
+            here = float(g.get("x") or 0)
+            for f in (here, 0, -0.3, 0.3, -0.55, 0.55, -0.75, 0.75):
+                p = _along(path, f)
+                if p is None:
+                    break
+                r = (p[0] - w / 2, p[1] - h / 2, w, h)
+                if not hit(r):
+                    best = (f, r)
+                    break
+            f, r = best or (0, None)
+            if r is None:
+                p = _along(path, 0)
+                r = (p[0] - w / 2, p[1] - h / 2, w, h) if p else (0, 0, 0, 0)
+            boxes.append(r)
+            if float(g.get("x") or 0) != f:
+                g.set("x", str(f))
+                self.touch(lbl.get("id"), "geo")
 
 
 # the names models reach for, mapped onto the ops above
@@ -2795,6 +3151,30 @@ def overlaps(path):
                 out.add(tuple(sorted((a.get("label") if a.get("kind") in ("device", "location")
                                       else a.get("id"), b.get("label") if b.get("kind") in
                                       ("device", "location") else b.get("id")))))
+    # the page furniture too: a campus came out with its firewall block on
+    # the legend and its Internet cloud on the title, and nothing noticed
+    furn, leg = [], []
+    for c in root.iter("mxCell"):
+        g = c.find("mxGeometry")
+        if g is None or not c.get("vertex") or c.get("parent") != "1":
+            continue
+        box = tuple(float(g.get(k, 0)) for k in ("x", "y", "width", "height"))
+        if (c.get("id") or "").startswith("legend"):
+            leg.append(box)
+        elif c.get("id") in ("title", "subtitle"):
+            furn.append((c.get("id"), box))
+    if leg:
+        x0, y0 = min(b[0] for b in leg), min(b[1] for b in leg)
+        furn.append(("legend", (x0, y0, max(b[0] + b[2] for b in leg) - x0,
+                                max(b[1] + b[3] for b in leg) - y0)))
+    for o in objs:
+        if o.get("kind") == "location" and o.get("parent_location"):
+            continue
+        ox, oy, ow, oh = rect(o)
+        for name, (fx, fy, fw, fh) in furn:
+            if ox < fx + fw - 2 and fx < ox + ow - 2 and oy < fy + fh - 2 and fy < oy + oh - 2:
+                out.add(tuple(sorted((o.get("label") if o.get("kind") in ("device", "location")
+                                      else o.get("id"), name))))
     return out
 
 
@@ -2826,7 +3206,10 @@ def inventory(path):
     safe character set before reaching the prompt.
     """
     def clean(v):
-        return re.sub(r"[^A-Za-z0-9 ._:/,#×·-]", "", str(v))[:60]
+        # markup out first: "<b>/draw</b>" read as "b/draw/b"; names in any
+        # script and "R&D" stay readable, so the model can refer to them
+        v = re.sub(r"<[^>]*>", "", str(v))
+        return re.sub(r"[^\w ._:/,#×·&()'+-]", "", v)[:60]
     root = ET.parse(path).getroot()
     objs = list(root.iter("object"))
     by_id = {o.get("id"): o for o in objs}
@@ -2988,8 +3371,18 @@ def main(argv=None):
         print("agent declined: %s" % plan["error"], file=sys.stderr)
         return 1
     if not plan.get("edits"):
+        # the model's own reasons, not a bare "no edits": the PR reply said
+        # only "agent produced no edits" and the operator learned nothing
+        why = [str(x) for x in (plan.get("skipped") or [])] or \
+            ([plan["summary"]] if plan.get("summary") else [])
         print("agent produced no edits", file=sys.stderr)
-        return 1
+        for line in why:
+            print("  ! not done: %s" % line[:200], file=sys.stderr)
+        if not why:
+            print("  (the model gave no reason)", file=sys.stderr)
+        # 3, not 1: "there is no database server" and "that circuit already
+        # exists" are correct answers, and a red failed run said otherwise
+        return 3 if why else 1
 
     if not a.out:
         for e in plan["edits"]:

@@ -387,11 +387,12 @@ def test_llm_edit_uses_the_files_capacity_convention():
     c = sync_nautobot.extract(out)["circuits"]["WC51"]
     assert c["_src"]["capacity"] == "drawing", c["_src"]
     # StarLight and Ciena are stacked with Caltech between them: the line must
-    # leave and enter on the right side, not cut straight through Caltech
+    # leave and enter on the same outer side, not cut straight through Caltech
     import xml.etree.ElementTree as ET
     st = [o.find("mxCell").get("style") for o in ET.parse(out).getroot().iter("object")
           if o.get("circuit") == "WC51"][0]
-    assert "exitX=1;" in st and "entryX=1;" in st, st
+    assert ("exitX=1;" in st and "entryX=1;" in st) or \
+        ("exitX=0;" in st and "entryX=0;" in st), st
 
 
 def test_llm_edit_refuses_unknown_capacity():
@@ -809,7 +810,10 @@ def test_port_with_a_link_cannot_be_removed():
         {"op": "add_link", "from": "hpc-sw-1:Ethernet2", "to": "srv-1", "capacity": "100G"},
         {"op": "remove_ports", "target": "hpc-sw-1", "ports": "all"}])
     assert "carry a link" in r.stdout, r.stdout[-400:] + r.stderr[-400:]
-    assert len(_objs(out, "port")) == 4, "ports with a link on them were removed"
+    # every drawn port survives; the count is >= 4 because a bundle with no
+    # free port to land on grows the switch (claim_ports)
+    names = {p.get("label") for p in _objs(out, "port")}
+    assert {"Ethernet1", "Ethernet2", "Ethernet3", "Ethernet4"} <= names, names
 
 
 def test_rename_port_carries_its_link():
@@ -892,7 +896,7 @@ def test_grown_block_pushes_neighbour_and_legend_away():
     assert r.returncode == 0, r.stderr[-400:]
     ed = llm_edit.Edit(out)
     blocks = [ed.geo(o)[2:] for o in ed.objects("location")]
-    boxes = blocks + ed.fixed()
+    boxes = blocks + [b for _, b in ed.fixed()]
     for i, a in enumerate(blocks):
         for b in boxes[i + 1:]:
             overlap = (min(a[0] + a[2], b[0] + b[2]) > max(a[0], b[0]) and
@@ -1222,6 +1226,45 @@ def test_sync_is_scoped_to_its_drawing():
     assert r.returncode == 2 and "no scope" in r.stderr, r.stderr[-300:]
 
 
+def test_a_prefix_or_ip_of_another_drawing_is_left_alone():
+    """Two drawings announced 2001:db8:100::/48. The second found the row,
+    relabelled it as its own and left it in the first drawing's VRF, so the
+    first drawing's next sync would have pruned or rewritten it."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    pfx = t.split("# ---- prefixes a drawing announces")[1].split("# ---- circuits")[0]
+    assert 'elif not ours(p.description):' in pfx, "prefix lookup is not scoped"
+    assert 'MARK not in (p.description or "")' not in pfx
+    addr = t.split("def address(")[1].split("\nwant_cables")[0]
+    assert "not ours(ip.description)" in addr, "IP lookup is not scoped"
+    # and the note names the clash rather than passing silently
+    assert "belongs to" in pfx and "belongs to another drawing" in addr
+
+
+def test_a_root_block_named_like_another_drawings_is_suffixed():
+    """Nautobot makes root-level location names unique database-wide: a
+    second drawing with its own 'Internet2' cloud failed to sync and every
+    PoP and router inside it cascaded. The row is suffixed with the scope,
+    on every sync -- keyed by drawio_id, the next one renamed it back."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    loc = t.split("# ---- locations (from kind=location blocks")[1].split("# ---- devices")[0]
+    assert 'name = "%s (%s)" % (L["name"], SCOPE)' in loc, "clashing root name not suffixed"
+    assert "if parent is None:" in loc and "exclude(\n                pk=obj.pk)" in loc, \
+        "clash check skips existing rows, so the next sync renames it back"
+    assert 'is taken by another drawing' in loc
+
+
+def test_a_block_that_still_holds_devices_is_not_force_deleted():
+    """When the bulk-prune gate refused a device prune, the location prune
+    went ahead anyway and the run died on Django's 'protected foreign keys'.
+    A block with devices left in it is a note, not an error."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    pr = t.split('if not LEGACY or locmap:')[1].split("# ---- ")[0]
+    assert "Device.objects.filter(location=L).count()" in pr, "deletes a block with devices in it"
+    assert 'still holds %d device(s); not removed' in pr
+    # and neither case fails the whole sync any more
+    assert 'OUT["errors"].append("could not remove location' not in pr
+
+
 def test_device_type_is_not_a_logo_and_unknown_shape_keeps_the_device():
     """On the MIT drawing the model badged every router 'router' and lost the
     SiteRM front end to shape 'controller'. A type is refused as a logo; an
@@ -1303,6 +1346,741 @@ def test_each_sync_uses_its_own_files_in_the_pod():
     assert 'os.environ["SYNC_PAYLOAD"]' in sync_nautobot.REMOTE_TEMPLATE
     wf = (HERE.parent / ".github" / "workflows" / "validate.yml").read_text()
     assert "--apply" not in wf, "PR validation writes to Nautobot"
+
+
+def test_any_real_speed_is_kept_exactly_and_reaches_nautobot():
+    """1G, 40G and 200G were refused, so the model 'fixed' a 1G circuit to
+    10G and a 200G link to 2x100G. Real speeds are kept as given and get a
+    Nautobot interface type; a made-up one is still refused."""
+    d, src = _empty("speeds")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["s1", "s2", "s3", "s4"], "role": "switch", "in": "A"},
+        {"op": "add_link", "from": "s1", "to": "s2", "capacity": "1G"},
+        {"op": "add_link", "from": "s2", "to": "s3", "capacity": "40G"},
+        {"op": "add_link", "from": "s3", "to": "s4", "capacity": "200G"},
+        {"op": "add_link", "from": "s1", "to": "s4", "capacity": "300G"}])
+    assert r.returncode == 0, r.stderr[-400:]
+    assert "unknown capacity '300G'" in r.stdout, r.stdout
+    ex = sync_nautobot.extract(out)
+    got = {l["capacity"]: l["type"] for l in ex["links"]}
+    assert got == {"1G": "1000base-t", "40G": "40gbase-x-qsfpp",
+                   "200G": "200gbase-x-qsfp56"}, got
+    # drawn like the tier below: 40G as thick as 25G, never as 100G
+    assert llm_edit.cap_style("40G") == llm_edit.CAPACITY_STYLE["25G"]
+    assert llm_edit.cap_style("1G")[0] < llm_edit.CAPACITY_STYLE["10G"][0]
+
+
+def test_cluster_fills_a_block_the_model_already_added():
+    """The model added the block 'Compute partition', then the cluster of the
+    same name, and lost all 32 nodes to 'already exists'."""
+    d, src = _empty("hpc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "HPC"},
+        {"op": "add_location", "name": "Compute partition", "in": "HPC", "shape": "group"},
+        {"op": "add_cluster", "name": "Compute partition", "in": "HPC", "count": 6,
+         "prefix": "cn", "role": "compute"}])
+    assert r.returncode == 0 and "not applied" not in r.stdout, r.stdout + r.stderr[-300:]
+    ex = sync_nautobot.extract(out)
+    locs = [l["name"] for l in ex["locations"]]
+    assert locs.count("Compute partition") == 1, locs
+    assert len(ex["devices"]) == 6, ex["devices"]
+
+
+def test_device_without_a_block_says_so_and_add_device_has_no_count():
+    """A device with no block was refused as "no location named ''", and the
+    model went looking for a block called ''; {'name': 'compute-',
+    'count': 64} made one device called 'compute-'."""
+    d, src = _empty("misc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A", "in": ""},
+        {"op": "add_device", "name": "compute-", "count": 4, "role": "compute", "in": "A"},
+        {"op": "add_device", "name": "loose", "role": "server", "in": ""},
+        {"op": "add_device", "name": "r1", "role": "router", "in": "A", "shape": ""}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert "add_device has no count" in r.stdout, r.stdout
+    assert 'a device needs "in"' in r.stdout, r.stdout
+    names = [x["name"] for x in sync_nautobot.extract(out)["devices"]]
+    assert names == ["r1"], names
+
+
+def test_names_take_real_punctuation_and_scripts_but_no_markup():
+    ok, bad = llm_edit.SAFE_NAME.match, lambda n: not llm_edit.SAFE_NAME.match(n)
+    assert ok("R&D Lab") and ok("AT&T PoP") and ok("Zürich DC") and ok("Bldg (East)")
+    assert bad("R&D <Lab>") and bad("dev:port") and bad("compute-") and bad("")
+
+
+def test_layout_puts_access_below_distribution():
+    """Unknown roles were sorted alphabetically: a campus came out with its
+    access switches above the distribution switch."""
+    d, src = _empty("campus")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Building A"},
+        {"op": "add_device", "names": ["acc-1", "acc-2"], "role": "access", "in": "Building A"},
+        {"op": "add_device", "name": "dist-a", "role": "distribution", "in": "Building A"},
+        {"op": "add_device", "name": "bl-1", "role": "border_leaf", "in": "Building A"},
+        {"op": "add_device", "name": "odd-1", "role": "zzz", "in": "Building A"},
+        {"op": "add_device", "name": "odd-2", "role": "aaa", "in": "Building A"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    y = lambda n: _geo(out, n)[1]
+    assert y("bl-1") < y("dist-a") < y("acc-1"), (y("bl-1"), y("dist-a"), y("acc-1"))
+    # roles nobody listed keep the order they were added in
+    assert y("odd-1") < y("odd-2")
+
+
+def test_new_blocks_wrap_into_rows_and_circuits_go_around_blocks():
+    """Six branches made a 4000px strip and every HQ circuit ran along one
+    line through the branch blocks between."""
+    d, src = _empty("wan")
+    out = os.path.join(d, "o.drawio")
+    names = ["HQ"] + ["Branch %d" % i for i in range(1, 7)]
+    r = _edit(src, out, [{"op": "add_location", "name": n} for n in names] +
+              [{"op": "add_circuit", "circuit": "C%d" % i, "capacity": "1G",
+                "from": "HQ", "to": "Branch %d" % i} for i in range(1, 7)])
+    assert r.returncode == 0, r.stderr[-300:]
+    boxes = {n: _geo(out, n) for n in names}
+    assert max(x + w for x, _, w, _ in boxes.values()) <= llm_edit.PAGE_W, boxes
+    assert len({b[1] for b in boxes.values()}) > 1, "still one row"
+    import xml.etree.ElementTree as ET
+    root = ET.parse(out).getroot()
+    ed = llm_edit.Edit(out)
+    for c in (o for o in root.iter("object") if o.get("kind") == "circuit"):
+        path = ed.edge_path(ed.get(c.get("id")))
+        ends = {c.get("source"), c.get("target")}
+        for n, (bx, by, bw, bh) in boxes.items():
+            if ed.find(n).get("id") in ends:
+                continue
+            for (px, py), (qx, qy) in zip(path, path[1:]):
+                for t in (i / 20 for i in range(21)):
+                    x, y = px + (qx - px) * t, py + (qy - py) * t
+                    assert not (bx + 2 < x < bx + bw - 2 and by + 2 < y < by + bh - 2), \
+                        "%s runs through %s" % (c.get("circuit"), n)
+
+
+def test_blocks_never_sit_on_the_title_or_legend():
+    """A campus put its Internet cloud on the title and its firewall block on
+    the legend: the legend ping-ponged between three stacked blocks, and the
+    overlap check did not look at either."""
+    d, src = _empty("campus")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Core"},
+        {"op": "add_location", "name": "Firewalls"},
+        {"op": "add_location", "name": "Internet", "shape": "cloud"},
+        {"op": "place", "target": "Firewalls", "above": "Core"},
+        {"op": "place", "target": "Internet", "above": "Firewalls"},
+        {"op": "add_location", "name": "Building A"},
+        {"op": "place", "target": "Building A", "below": "Core"},
+        {"op": "add_device", "names": ["c1", "c2"], "role": "core", "in": "Core"},
+        {"op": "add_device", "names": ["f1", "f2"], "role": "firewall", "in": "Firewalls"},
+        {"op": "add_device", "names": ["a1", "a2", "a3"], "role": "access", "in": "Building A"}])
+    assert r.returncode == 0, r.stderr[-400:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # the legend drops below the whole stack in one move, not block by block
+    r2 = _edit(out, out + "2", [
+        {"op": "add_location", "name": "Building B", "below": "Building A"},
+        {"op": "add_location", "name": "Building C", "below": "Building B"},
+        {"op": "add_device", "names": ["b1", "b2"], "role": "access", "in": "Building B"},
+        {"op": "add_device", "names": ["d1", "d2"], "role": "access", "in": "Building C"}])
+    assert r2.returncode == 0, r2.stderr[-400:]
+    assert r2.stdout.count("moved the legend") <= 1, r2.stdout
+    assert not llm_edit.overlaps(out + "2"), llm_edit.overlaps(out + "2")
+    # and the checker sees furniture: a block moved onto the legend is caught
+    import xml.etree.ElementTree as ET
+    t = ET.parse(out)
+    leg = next(c for c in t.getroot().iter("mxCell") if c.get("id") == "legend")
+    core = next(o for o in t.getroot().iter("object") if o.get("label") == "Core")
+    for k in ("x", "y"):
+        core.find("mxCell/mxGeometry").set(k, leg.find("mxGeometry").get(k))
+    t.write(out)
+    assert any("legend" in pair for pair in llm_edit.overlaps(out))
+
+
+def test_circuit_without_an_id_gets_a_flagged_placeholder():
+    """The model invented CIR-HQ-SEA and 'LHCONE-UcSD'. With no id given the
+    tool names the circuit from its ends and marks it as a placeholder, and
+    its VRF reaches Nautobot."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "LHCONE", "shape": "cloud"},
+        {"op": "add_location", "name": "32 Sixth Avenue"},
+        {"op": "add_device", "name": "mit-br1", "role": "border", "in": "32 Sixth Avenue"},
+        {"op": "add_circuit", "from": "mit-br1", "to": "LHCONE", "capacity": "100G",
+         "vrf": "LHCONE"},
+        {"op": "add_circuit", "from": "32 Sixth Avenue", "to": "LHCONE", "capacity": "10G"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert "no circuit id given" in r.stdout, r.stdout
+    c = sync_nautobot.extract(out)["circuits"]
+    assert set(c) == {"mit-br1-LHCONE", "C-32-Sixth-Avenue-LHCONE"}, list(c)
+    assert c["mit-br1-LHCONE"]["cid_source"] == "derived"
+    assert c["mit-br1-LHCONE"]["vrf"] == "LHCONE"
+    src_py = (HERE / "sync_nautobot.py").read_text()
+    assert 'desc.append("cid=placeholder")' in src_py and 'desc.append("vrf=" + c["vrf"])' in src_py
+
+
+def test_note_beside_a_block_finds_free_room():
+    """A note 'next to the booth' landed on the NOC block to its right and
+    the whole edit failed on the overlap."""
+    d, src = _empty("booth")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Booth"},
+        {"op": "add_location", "name": "NOC"},
+        {"op": "add_device", "name": "sw", "role": "switch", "in": "Booth"},
+        {"op": "add_device", "name": "r", "role": "router", "in": "NOC"},
+        {"op": "add_note", "text": "Demo at 2pm, 1.2 Tbps disk to disk", "near": "Booth"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # not on the booth either (overlaps() lets a note sit on what it is near)
+    note = next(o for o in llm_edit.Edit(out).objects("note"))
+    n, b = llm_edit.Edit(out).geo(note)[2:], _geo(out, "Booth")
+    assert not (n[0] < b[0] + b[2] and b[0] < n[0] + n[2] and
+                n[1] < b[1] + b[3] and b[1] < n[1] + n[3]), (n, b)
+
+
+def test_labels_on_a_shared_corridor_do_not_overlap():
+    """Seven circuits shared one corridor and printed their names on top of
+    each other at its middle."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    sites = ["Site %d" % i for i in range(1, 6)]
+    r = _edit(src, out, [{"op": "add_location", "name": "Hub", "shape": "cloud"}] +
+              [{"op": "add_location", "name": n} for n in sites] +
+              [{"op": "add_circuit", "circuit": "LONG-CIRCUIT-NAME-%d" % i, "capacity": "100G",
+                "from": n, "to": "Hub", "vrf": "LHCONE"} for i, n in enumerate(sites)])
+    assert r.returncode == 0, r.stderr[-300:]
+    ed = llm_edit.Edit(out)
+    boxes = []
+    for o in ed.objects("circuit"):
+        for lbl in ed.labels_of(o.get("id")):
+            p = llm_edit._along(ed.edge_path(o), float(lbl.find("mxGeometry").get("x") or 0))
+            w = 6.5 * len(lbl.get("value")) + 8
+            boxes.append((p[0] - w / 2, p[1] - 8, w, 16))
+    for i, a in enumerate(boxes):
+        for b in boxes[i + 1:]:
+            assert not (a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and
+                        a[1] < b[1] + b[3] and b[1] < a[1] + a[3]), (a, b)
+
+
+def test_no_line_runs_over_the_title():
+    """With the blocks up against the subtitle, seven LHCONE circuits took
+    the free corridor along the page's top edge, across the title."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A", "x": 40, "y": 100},
+        {"op": "add_location", "name": "Wall", "x": 420, "y": 100, "width": 300, "height": 900},
+        {"op": "add_location", "name": "C", "x": 800, "y": 100},
+        {"op": "add_circuit", "circuit": "X1", "capacity": "100G", "from": "A", "to": "C"}])
+    assert r.returncode == 0, r.stderr[-400:]
+    ed = llm_edit.Edit(out)
+    sub = next(c for c in ed.holder.findall("mxCell") if c.get("id") == "subtitle")
+    floor = float(sub.find("mxGeometry").get("y")) + float(sub.find("mxGeometry").get("height"))
+    path = ed.edge_path(ed.find("X1"))
+    assert len(path) > 2 and min(y for _, y in path) > floor, path
+
+
+def test_untagged_edge_count_ignores_tagged_ones():
+    d, src = _empty("misc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["s1", "s2"], "role": "switch", "in": "A"},
+        {"op": "add_link", "from": "s1", "to": "s2", "capacity": "10G"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert sync_nautobot.extract(out)["untagged_edges"] == 0
+
+
+
+def test_circuit_into_its_own_block_is_refused_and_big_rows_wrap():
+    """The model nested seven LHCONE sites in the cloud and then ran each
+    site's circuit to the cloud it sat in: lines looping back into their own
+    block, inside a cloud 5800px wide."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    sites = ["Site %d" % i for i in range(1, 8)]
+    r = _edit(src, out, [{"op": "add_location", "name": "LHCONE", "shape": "cloud"}] +
+              [{"op": "add_location", "name": n, "in": "LHCONE"} for n in sites] +
+              [{"op": "add_device", "name": "br%d" % i, "role": "border", "in": n}
+               for i, n in enumerate(sites)] +
+              [{"op": "add_circuit", "circuit": "L1", "capacity": "100G",
+                "from": "br0", "to": "LHCONE"},
+               {"op": "add_circuit", "circuit": "L2", "capacity": "100G",
+                "from": "Site 2", "to": "LHCONE"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert r.stdout.count("a circuit joins things side by side") == 2, r.stdout
+    assert not sync_nautobot.extract(out)["circuits"]
+    assert _geo(out, "LHCONE")[2] <= llm_edit.PAGE_W, _geo(out, "LHCONE")
+
+
+
+def test_an_empty_plan_reports_the_models_reasons():
+    """The PR reply said only "agent produced no edits" and the operator
+    learned nothing about why."""
+    import json
+    d, src = _empty("misc")
+    out, pf = os.path.join(d, "o.drawio"), os.path.join(d, "p.json")
+    pathlib.Path(pf).write_text(json.dumps({"edits": [], "summary": "nothing to do",
+                                            "skipped": ["there is no database server"]}))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out],
+                       capture_output=True, text=True)
+    # 3, not 1: a reasoned "nothing to do" is an answer, and a red failed
+    # run in CI said the pipeline had broken
+    assert r.returncode == 3, (r.returncode, r.stderr[-200:])
+    assert "there is no database server" in r.stderr, r.stderr
+    # and a plan with no reason at all says so rather than going quiet
+    pathlib.Path(pf).write_text(json.dumps({"edits": []}))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out],
+                       capture_output=True, text=True)
+    assert "the model gave no reason" in r.stderr, r.stderr
+    assert r.returncode == 1, "a plan with no reason is still a failure"
+    # and the workflow turns 3 into a green run with its own reply
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    assert "if r.returncode == 3:" in wf and "/tmp/nothing-to-do" in wf
+    assert "### Nothing to do" in wf
+
+
+
+def test_draw_can_allow_a_bulk_prune_and_the_flag_is_not_drawn():
+    """Removing a building deletes more than 10% of a drawing's rows: the
+    gate refused, the drawing was committed and Nautobot was left behind,
+    with no way through from a PR comment."""
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    sync = wf.split("write to Nautobot and read it back")[1].split("report back on the PR")[0]
+    assert '--allow-bulk-prune' in sync and '*"--prune"*' in sync, "no opt-in from a comment"
+    # both the write and the no-op check must use it, or the second run fails
+    assert sync.count("$PRUNE") == 2, sync
+    # and the flag is not passed to the model as something to draw
+    agent = wf.split("run the agent")[1].split("verify the edit")[0]
+    assert '--prune' in agent and 're.sub(r"(?:^|\\s)--prune' in agent
+
+
+
+def test_a_link_into_a_full_device_grows_its_ports():
+    """"Add a third spine wired to all four leaves": the leaves were drawn
+    with every port taken, so Nautobot got a made-up "to spine-3" interface
+    while the picture still showed ten. The drawn row grows instead."""
+    d, src = _empty("fabric")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "DC1"},
+        {"op": "add_device", "name": "leaf-1", "role": "switch", "in": "DC1",
+         "ports": "Ethernet0-1"},
+        {"op": "add_device", "names": ["spine-1", "spine-2"], "role": "switch", "in": "DC1"},
+        {"op": "add_link", "from": "leaf-1", "to": ["spine-1", "spine-2"], "capacity": "400G"},
+        {"op": "add_device", "name": "spine-3", "role": "switch", "in": "DC1"},
+        {"op": "add_link", "from": "leaf-1", "to": "spine-3", "capacity": "400G"}])
+    assert r.returncode == 0, r.stderr[-400:]
+    assert "grew leaf-1" in r.stdout, r.stdout
+    ports = {p.get("label") for p in _objs(out, "port") if p.get("device") == "dev-leaf-1-1"}
+    assert ports == {"Ethernet0", "Ethernet1", "Ethernet2"}, ports
+    # the leaf's side of every cable is a drawn port, so the picture and
+    # Nautobot agree (the spines have no drawn ports: theirs stay named)
+    ex = sync_nautobot.extract(out)
+    leaf = "dev-leaf-1-1"
+    got = {c["a_iface"] if l["a"] == leaf else c["b_iface"]
+           for l in ex["links"] if leaf in (l["a"], l["b"]) for c in l["cables"]}
+    assert got == {"Ethernet0", "Ethernet1", "Ethernet2"}, got
+
+
+
+def test_a_label_slides_off_a_device_it_would_cover():
+    """Trunk labels printed across acc-b1 and the spine names: spread_labels
+    only avoided other labels."""
+    d, src = _empty("lbl")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_location", "name": "B"},
+        {"op": "add_device", "names": ["p", "z"], "role": "switch", "in": "A"},
+        {"op": "add_device", "name": "q", "role": "switch", "in": "B"},
+        {"op": "add_link", "from": "p", "to": "q", "capacity": "10G", "vlans": "10,20,30,40"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    e = llm_edit.Edit(out)
+    link = e.objects("link")[0]
+    lbl = e.labels_of(link.get("id"))[0]
+    mid = llm_edit._along(e.edge_path(link), 0)
+    z = e.get("dev-z-1")
+    zg = z.find("mxCell/mxGeometry")
+    zg.set("x", str(int(mid[0] - 20)))
+    zg.set("y", str(int(mid[1] - 20)))
+    lbl.find("mxGeometry").set("x", "0")
+    e.touch(link.get("id"), "geo")
+    e.spread_labels()
+    x = float(lbl.find("mxGeometry").get("x"))
+    p = llm_edit._along(e.edge_path(link), x)
+    w = 6.5 * len(lbl.get("value")) + 8
+    zx, zy, zw, zh = e.geo(z)[2:]
+    covered = p[0] - w / 2 < zx + zw and zx < p[0] + w / 2 and p[1] - 8 < zy + zh and zy < p[1] + 8
+    assert x != 0 and not covered, (x, p, (zx, zy, zw, zh))
+
+
+
+def test_a_vrf_per_vlan_becomes_sub_interfaces():
+    """The ESnet trunks carry VLAN 2018 in LHCONE and 2000 in R&E. A physical
+    port holds one VRF, so the link took one for both VLANs."""
+    d, src = _empty("lhc")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["r1", "r2"], "role": "router", "in": "A"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "100G", "vlans": "2018",
+         "vrf": "2018=LHCONE,2000=R&E"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "10G", "vrf": "2018=A,2018=B"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "10G", "vrf": "x=A"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    assert r.stdout.count("not applied") == 2, r.stdout
+    (l,) = sync_nautobot.extract(out)["links"]
+    assert l["vrf"] is None and l["vlan_vrfs"] == {2018: "LHCONE", 2000: "R&E"}, l
+    # the trunk carries every VLAN that has a VRF, not just the ones listed
+    assert l["vlans"] == [2000, 2018], l["vlans"]
+    t = sync_nautobot.REMOTE_TEMPLATE
+    sub = t.split("def subif(")[1].split("\nwant_ips")[0]
+    assert '"parent_interface": parent' in sub and '"type": "virtual"' in sub
+    assert "want_ifaces.add((parent.device_id, name))" in sub, "sub-interfaces would be pruned"
+    # a plain VRF name still goes on the port itself
+    r = _edit(src, out + "2", [
+        {"op": "add_location", "name": "A"},
+        {"op": "add_device", "names": ["r1", "r2"], "role": "router", "in": "A"},
+        {"op": "add_link", "from": "r1", "to": "r2", "capacity": "100G", "vrf": "LHCONE"}])
+    (l,) = sync_nautobot.extract(out + "2")["links"]
+    assert l["vrf"] == "LHCONE" and l["vlan_vrfs"] == {}, l
+
+
+
+def _snapshot_inputs():
+    """A drawing, its model, and the read-back Nautobot would give for it."""
+    import json
+    d, src = _empty("snap")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"}, {"op": "add_location", "name": "B"},
+        {"op": "add_device", "names": ["a1", "a2"], "role": "router", "in": "A"},
+        {"op": "add_device", "name": "b1", "role": "router", "in": "B"},
+        {"op": "tag", "target": "a1", "tag": "SENSE", "badge": True},
+        {"op": "add_link", "from": "a1", "to": "b1", "capacity": "100G", "count": 2,
+         "vlans": "2018", "vrf": "LHCONE"},
+        {"op": "add_link", "from": "a2", "to": "b1", "capacity": "1G"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    model = sync_nautobot.extract(out)
+    st = {"scope": "snap",
+          "locations": [{"name": l["name"], "parent": None, "address": "", "description": ""}
+                        for l in model["locations"]],
+          "devices": [{"name": x["name"], "role": x["role"].title(), "location":
+                       {"dev-a1-1": "A", "dev-a2-1": "A", "dev-b1-1": "B"}[x["node_id"]],
+                       "tags": ["SENSE"] if x["name"] == "a1" else []} for x in model["devices"]],
+          "cables": [{"label": "snap:" + c["label"], "A": "%s:%s" % (names[l["a"]], c["a_iface"]),
+                      "B": "%s:%s" % (names[l["b"]], c["b_iface"]), "type": l["type"],
+                      "vrf": l["vrf"], "vlans": l["vlans"]}
+                     for names in [{x["node_id"]: x["name"] for x in model["devices"]}]
+                     for l in model["links"] for c in l["cables"]],
+          "circuits": [], "prefixes": [], "vlans": [{"vid": 2018, "group": "SNAP links"}]}
+    return d, model, {"state": st}
+
+
+def test_snapshot_redraws_nautobots_rows_and_counts_them_apart():
+    """The operator wants to SEE both sources of truth. The picture is built
+    from the database read-back alone, so a device missing from Nautobot is
+    missing from the picture; the table counts the two independently."""
+    import json
+    import nautobot_snapshot
+    d, model, result = _snapshot_inputs()
+    rp, snap = os.path.join(d, "r.json"), os.path.join(d, "snap.drawio")
+    pathlib.Path(rp).write_text(json.dumps(result))
+    notes = nautobot_snapshot.build(result, snap)
+    assert not notes, notes
+    kinds = {}
+    import xml.etree.ElementTree as ET
+    for o in ET.parse(snap).getroot().iter("object"):
+        kinds[o.get("kind")] = kinds.get(o.get("kind"), 0) + 1
+    assert kinds.get("device") == 3 and kinds.get("location") == 2 and kinds.get("badge") == 1, kinds
+    links = [o for o in ET.parse(snap).getroot().iter("object") if o.get("kind") == "link"]
+    # a 2x100G bundle is one line with count 2; the 1G link keeps its speed
+    assert sorted((l.get("capacity"), l.get("count") or "1") for l in links) == \
+        [("100G", "2"), ("1G", "1")], [l.attrib for l in links]
+    assert any(l.get("vrf") == "LHCONE" and l.get("vlans") == "2018" for l in links)
+    table, ok = nautobot_snapshot.compare(model, result["state"])
+    assert ok and "differs" not in table, table
+    # Nautobot lost a device and gained a stray: the table must say both
+    bad = json.loads(json.dumps(result["state"]))
+    bad["devices"] = [x for x in bad["devices"] if x["name"] != "b1"] + [
+        {"name": "ghost", "role": "Router", "location": "A", "tags": []}]
+    bad["cables"] = bad["cables"][:1]
+    table, ok = nautobot_snapshot.compare(model, bad)
+    assert not ok and "b1" in table and "ghost" in table and "**differs**" in table, table
+    # a prefix announced in two boxes is one Nautobot row, not a difference
+    twice = json.loads(json.dumps(model))
+    twice["prefixes"] = [{"prefixes": ["10.1.0.0/16"]}, {"prefixes": ["10.1.0.0/16"]}]
+    one = json.loads(json.dumps(result["state"]))
+    one["prefixes"] = [{"prefix": "10.1.0.0/16"}]
+    assert "prefixes | 1 | 1 | ok" in nautobot_snapshot.compare(twice, one)[0]
+    # an empty scope draws an empty page and says so, it does not crash
+    notes = nautobot_snapshot.build({"state": {"scope": "snap"}}, snap)
+    assert any("holds nothing" in n for n in notes), notes
+
+
+def test_the_draw_workflow_posts_a_nautobot_snapshot_next_to_the_drawing():
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    sync = wf.split("write to Nautobot and read it back")[1].split("snapshot what Nautobot holds")[0]
+    assert "--json /tmp/model.json" in sync, "the drawing's own model is not kept for the table"
+    snap = wf.split("snapshot what Nautobot holds")[1].split("report back on the PR")[0]
+    assert "nautobot_snapshot.py /tmp/result.json" in snap and "--model /tmp/model.json" in snap
+    assert "$NAME.nautobot.svg" in snap and "git add" in snap, "snapshot is not committed for the reply"
+    # a snapshot .drawio under diagrams/ would be synced back into Nautobot
+    assert "diagrams/$NAME.nautobot.drawio" not in snap and "diagrams/rendered/" in snap
+    assert "continue-on-error: true" in snap, "a failed snapshot must not fail the edit"
+    assert "[ $? -eq 1 ]" in snap, "'the two differ' (exit 1) is reported, not a failure"
+    rep = wf.split("report back on the PR")[1]
+    assert "SNAP_SHA" in rep and ".nautobot.svg" in rep and "/tmp/snapshot.md" in rep
+    ap = (HERE.parent / ".github" / "workflows" / "apply.yml").read_text()
+    assert "nautobot_snapshot.py" in ap and "--model" in ap
+
+
+
+def test_panels_and_blocks_never_end_on_each_other_or_the_title():
+    """Found by fuzzing random plans (28% of them were refused for an overlap):
+    a prefix box added before any block was pushed up into the title band by
+    the next block, and a panel and a block chased each other until settle
+    gave up at 60 pushes with the overlap still there."""
+    # a box first, then a block: the box was on the block and settle failed
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_prefixes", "title": "P", "prefixes": ["10.166.0.0/16"]},
+        {"op": "add_location", "name": "Blk5"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # a box pushed off a growing block went up into the title
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_prefixes", "title": "P", "prefixes": ["10.6.0.0/16"]},
+        {"op": "add_prefixes", "title": "Q", "prefixes": ["10.7.0.0/16"]},
+        {"op": "add_device", "names": ["d6", "d7", "d8"], "role": "server", "in": "Blk0"},
+        {"op": "add_device", "names": ["d9", "d10"], "role": "border", "in": "Blk0", "shape": "firewall"},
+        {"op": "add_device", "names": ["d11", "d12", "d13"], "role": "access", "in": "Blk0"},
+        {"op": "add_cluster", "name": "Cl1", "in": "Blk0", "count": 3, "prefix": "c1-", "role": "dtn"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_new_block_goes_past_a_note_beside_the_last_one():
+    """Found by fuzzing: a note beside a block, then another block, and the
+    new block was placed 80px right of the BLOCK, straight over the note."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk2"},
+        {"op": "add_note", "text": "demo at 2pm", "near": "Blk2"},
+        {"op": "add_location", "name": "Blk9"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_block_that_grows_does_not_cover_its_own_note():
+    """Found by fuzzing: a note beside a block, then a cluster added inside
+    it, and the block grew right over the note. settle() knew only blocks and
+    free panels."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk2"},
+        {"op": "add_cluster", "name": "Cl4", "in": "Blk2", "count": 9, "prefix": "c4-", "role": "dtn"},
+        {"op": "add_location", "name": "Blk5"},
+        {"op": "add_note", "text": "note 60", "near": "Blk2"},
+        {"op": "add_cluster", "name": "Cl7", "in": "Cl4", "count": 8, "prefix": "c7-", "role": "server"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # the note is still beside its block, not dropped somewhere unrelated
+    ed = llm_edit.Edit(out)
+    note = ed.objects("note")[0]
+    assert ed.find("Blk2").get("id") == note.get("near")
+    # same when the note hangs off a DEVICE and the block that grows is a
+    # cluster nested beside it: nested blocks are obstacles too
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_device", "names": ["d7", "d8"], "role": "storage", "in": "Blk0", "ports": "Ethernet0-3"},
+        {"op": "add_cluster", "name": "Cl2", "in": "Blk0", "count": 3, "prefix": "c2-", "role": "dtn"},
+        {"op": "add_note", "text": "note 37", "near": "d8"},
+        {"op": "add_cluster", "name": "Cl7", "in": "Cl2", "count": 6, "prefix": "c7-", "role": "dtn"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_circuit_between_crowded_blocks_does_not_crash_the_router():
+    """Found by fuzzing: IndexError out of _route.leave() when the grid path
+    came back as a single point. A crash loses the whole edit; routing falls
+    back to drawio's own."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_cluster", "name": "Cl1", "in": "Blk0", "count": 5, "prefix": "c1-", "role": "dtn"},
+        {"op": "add_note", "text": "note 21", "near": "Cl1"},
+        {"op": "add_device", "names": ["d1", "d2", "d3", "d4"], "role": "border", "in": "Blk0",
+         "ports": "Ethernet0-5"},
+        {"op": "add_location", "name": "Blk5", "address": "598 Main St, Town"},
+        {"op": "add_location", "name": "Blk6"},
+        {"op": "add_circuit", "capacity": "100G", "from": "Blk6", "to": "Blk5"}])
+    assert "Traceback" not in r.stderr + r.stdout, (r.stderr + r.stdout)[-400:]
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+
+
+
+def test_blocks_are_settled_again_after_ports_grow_them():
+    """Found by fuzzing, caused by growing a device's ports for a new link:
+    that grows its block AFTER the layout had settled, and two blocks ended
+    up on each other."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {
+            "op": "add_location",
+            "name": "Blk0"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk1",
+            "address": "660 Main St, Town"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk2"
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d0"
+            ],
+            "role": "border",
+            "in": "Blk1",
+            "ports": "Ethernet0-2"
+        },
+        {
+            "op": "add_cluster",
+            "name": "Cl6",
+            "in": "Blk2",
+            "count": 9,
+            "prefix": "c6-",
+            "role": "storage"
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d1"
+            ],
+            "role": "border",
+            "in": "Blk0",
+            "shape": "switch",
+            "ports": "Ethernet0-2"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "25G",
+            "line": "dashed"
+        },
+        {
+            "op": "add_location",
+            "name": "Blk7",
+            "in": "Cl6",
+            "shape": "rounded",
+            "address": "926 Main St, Town"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "1G",
+            "vrf": "V1"
+        },
+        {
+            "op": "add_link",
+            "from": "d1",
+            "to": "d0",
+            "capacity": "40G"
+        },
+        {
+            "op": "add_link",
+            "from": "d0",
+            "to": "d1",
+            "capacity": "40G",
+            "count": 3,
+            "vlans": "10"
+        },
+        {
+            "op": "copy",
+            "target": "d0",
+            "count": 2
+        },
+        {
+            "op": "copy",
+            "target": "d2",
+            "count": 2
+        },
+        {
+            "op": "add_device",
+            "names": [
+                "d17",
+                "d18",
+                "d19"
+            ],
+            "role": "dtn",
+            "in": "Blk7",
+            "shape": "firewall"
+        },
+        {
+            "op": "add_link",
+            "from": "d4",
+            "to": "d19",
+            "capacity": "40G",
+            "count": 4
+        }
+    ])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_noop_rerun_must_not_update_either_and_circuits_are_not_rewritten():
+    """Every circuit was saved and counted "updated" on every sync, but the
+    no-op check looked only at "created", so a re-run that rewrote rows (and
+    Nautobot's change log) passed for weeks."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    circ = t.split("# ---- circuit terminations")[0].rsplit("for c in PAYLOAD[\"circuits\"]:", 1)[1]
+    assert "Circuit.objects.update_or_create(" not in circ, "circuits are rewritten on every sync"
+    assert "save(obj, created," in circ
+    src = (HERE / "sync_nautobot.py").read_text()
+    chk = src.split("if expect_noop and")[1].split("return 1")[0]
+    assert 'result.get("created") or result.get("updated")' in chk, chk
+
+
+
+def test_a_block_that_moves_in_or_out_of_another_is_replaced_not_retyped():
+    """Found by applying fuzzed drawings in sequence: a block that went from
+    top-level to nested (or back) kept its shape id, and Nautobot refuses to
+    change a location's type, so the whole scope failed and cascaded."""
+    t = sync_nautobot.REMOTE_TEMPLATE
+    loc = t.split("# ---- locations (from kind=location blocks")[1].split("# ---- devices")[0]
+    assert "obj.location_type_id != want_type.pk" in loc
+    assert 'drawio_id="retired:' in loc, "the old row keeps the drawing's key and is found again"
+    # the retired row is no longer the drawing's, so the normal prune removes it
+    assert 'not in locmap' in t.split("# ---- prune what the drawing no longer has")[1]
+    assert loc.index("retired:") < loc.index("created = obj is None"), "retired after it was reused"
 
 
 # --------------------------------------------------------------- runner
