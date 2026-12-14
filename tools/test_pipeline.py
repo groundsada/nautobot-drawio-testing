@@ -1754,6 +1754,89 @@ def test_a_vrf_per_vlan_becomes_sub_interfaces():
     assert l["vrf"] == "LHCONE" and l["vlan_vrfs"] == {}, l
 
 
+
+def _snapshot_inputs():
+    """A drawing, its model, and the read-back Nautobot would give for it."""
+    import json
+    d, src = _empty("snap")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "A"}, {"op": "add_location", "name": "B"},
+        {"op": "add_device", "names": ["a1", "a2"], "role": "router", "in": "A"},
+        {"op": "add_device", "name": "b1", "role": "router", "in": "B"},
+        {"op": "tag", "target": "a1", "tag": "SENSE", "badge": True},
+        {"op": "add_link", "from": "a1", "to": "b1", "capacity": "100G", "count": 2,
+         "vlans": "2018", "vrf": "LHCONE"},
+        {"op": "add_link", "from": "a2", "to": "b1", "capacity": "1G"}])
+    assert r.returncode == 0, r.stderr[-300:]
+    model = sync_nautobot.extract(out)
+    st = {"scope": "snap",
+          "locations": [{"name": l["name"], "parent": None, "address": "", "description": ""}
+                        for l in model["locations"]],
+          "devices": [{"name": x["name"], "role": x["role"].title(), "location":
+                       {"dev-a1-1": "A", "dev-a2-1": "A", "dev-b1-1": "B"}[x["node_id"]],
+                       "tags": ["SENSE"] if x["name"] == "a1" else []} for x in model["devices"]],
+          "cables": [{"label": "snap:" + c["label"], "A": "%s:%s" % (names[l["a"]], c["a_iface"]),
+                      "B": "%s:%s" % (names[l["b"]], c["b_iface"]), "type": l["type"],
+                      "vrf": l["vrf"], "vlans": l["vlans"]}
+                     for names in [{x["node_id"]: x["name"] for x in model["devices"]}]
+                     for l in model["links"] for c in l["cables"]],
+          "circuits": [], "prefixes": [], "vlans": [{"vid": 2018, "group": "SNAP links"}]}
+    return d, model, {"state": st}
+
+
+def test_snapshot_redraws_nautobots_rows_and_counts_them_apart():
+    """The operator wants to SEE both sources of truth. The picture is built
+    from the database read-back alone, so a device missing from Nautobot is
+    missing from the picture; the table counts the two independently."""
+    import json
+    import nautobot_snapshot
+    d, model, result = _snapshot_inputs()
+    rp, snap = os.path.join(d, "r.json"), os.path.join(d, "snap.drawio")
+    pathlib.Path(rp).write_text(json.dumps(result))
+    notes = nautobot_snapshot.build(result, snap)
+    assert not notes, notes
+    kinds = {}
+    import xml.etree.ElementTree as ET
+    for o in ET.parse(snap).getroot().iter("object"):
+        kinds[o.get("kind")] = kinds.get(o.get("kind"), 0) + 1
+    assert kinds.get("device") == 3 and kinds.get("location") == 2 and kinds.get("badge") == 1, kinds
+    links = [o for o in ET.parse(snap).getroot().iter("object") if o.get("kind") == "link"]
+    # a 2x100G bundle is one line with count 2; the 1G link keeps its speed
+    assert sorted((l.get("capacity"), l.get("count") or "1") for l in links) == \
+        [("100G", "2"), ("1G", "1")], [l.attrib for l in links]
+    assert any(l.get("vrf") == "LHCONE" and l.get("vlans") == "2018" for l in links)
+    table, ok = nautobot_snapshot.compare(model, result["state"])
+    assert ok and "differs" not in table, table
+    # Nautobot lost a device and gained a stray: the table must say both
+    bad = json.loads(json.dumps(result["state"]))
+    bad["devices"] = [x for x in bad["devices"] if x["name"] != "b1"] + [
+        {"name": "ghost", "role": "Router", "location": "A", "tags": []}]
+    bad["cables"] = bad["cables"][:1]
+    table, ok = nautobot_snapshot.compare(model, bad)
+    assert not ok and "b1" in table and "ghost" in table and "**differs**" in table, table
+    # an empty scope draws an empty page and says so, it does not crash
+    notes = nautobot_snapshot.build({"state": {"scope": "snap"}}, snap)
+    assert any("holds nothing" in n for n in notes), notes
+
+
+def test_the_draw_workflow_posts_a_nautobot_snapshot_next_to_the_drawing():
+    wf = (HERE.parent / ".github" / "workflows" / "agent-edit.yml").read_text()
+    sync = wf.split("write to Nautobot and read it back")[1].split("snapshot what Nautobot holds")[0]
+    assert "--json /tmp/model.json" in sync, "the drawing's own model is not kept for the table"
+    snap = wf.split("snapshot what Nautobot holds")[1].split("report back on the PR")[0]
+    assert "nautobot_snapshot.py /tmp/result.json" in snap and "--model /tmp/model.json" in snap
+    assert "$NAME.nautobot.svg" in snap and "git add" in snap, "snapshot is not committed for the reply"
+    # a snapshot .drawio under diagrams/ would be synced back into Nautobot
+    assert "diagrams/$NAME.nautobot.drawio" not in snap and "diagrams/rendered/" in snap
+    assert "continue-on-error: true" in snap, "a failed snapshot must not fail the edit"
+    assert "[ $? -eq 1 ]" in snap, "'the two differ' (exit 1) is reported, not a failure"
+    rep = wf.split("report back on the PR")[1]
+    assert "SNAP_SHA" in rep and ".nautobot.svg" in rep and "/tmp/snapshot.md" in rep
+    ap = (HERE.parent / ".github" / "workflows" / "apply.yml").read_text()
+    assert "nautobot_snapshot.py" in ap and "--model" in ap
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())

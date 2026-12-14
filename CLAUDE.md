@@ -65,9 +65,21 @@ one drawing the PR changes; else sc26). Runs queue in comment order (no
 model plan (`tools/llm_edit.py`, ops in `tools/llm_edit_prompt.md`) ->
 validated apply to the drawing -> tests, lossless check, drawio-skill lint
 (`tools/vendor/drawio_skill/validate.py`) -> render -> commit -> sync the
-COMMITTED drawing to Nautobot -> second sync must be a no-op -> reply with the
-render and a Mermaid diagram built from Nautobot's read-back
-(`tools/nautobot_view.py`).
+COMMITTED drawing to Nautobot -> second sync must be a no-op -> snapshot
+Nautobot -> reply with the drawing's render, the Nautobot snapshot beside it,
+and a table counting both apart.
+
+- **The snapshot is the second source of truth, drawn.** `tools/nautobot_snapshot.py`
+  redraws `--result`'s `state` (read from Nautobot's database AFTER the write,
+  never from the drawing) with the same renderer and look as the drawing, so
+  the two pictures compare by eye. `--model` adds a table counting blocks,
+  devices, cables, circuits, prefixes, VLANs and tags on each side; a device
+  on one and not the other is named. Only the SVG is committed, to
+  `diagrams/rendered/<name>.nautobot.svg`: a snapshot `.drawio` under
+  `diagrams/` would be synced back into Nautobot. A failed snapshot never
+  fails the edit (`continue-on-error`); `/apply` posts the table per drawing.
+  Circuits it cannot place (no ends or no speed in Nautobot) are listed, not
+  drawn. `nautobot_view.py`'s Mermaid graph stays, in a collapsed section.
 
 - The model never writes XML or styles. New capabilities are new ops in the
   `Edit` class, each validating its references, plus a line in the prompt.
@@ -120,7 +132,7 @@ render and a Mermaid diagram built from Nautobot's read-back
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 91 tests
+python3 tools/test_pipeline.py                                    # 93 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

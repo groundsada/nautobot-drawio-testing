@@ -262,7 +262,8 @@ def extract(path):
             "untagged_edges": model["untagged_edges"]}
 
 
-IFACE_TYPE = {"1G": "1000base-t", "10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
+IFACE_TYPE = {"100M": "100base-tx", "2.5G": "2.5gbase-t", "5G": "5gbase-t",
+              "1G": "1000base-t", "10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
               "40G": "40gbase-x-qsfpp", "50G": "50gbase-x-sfp56", "200G": "200gbase-x-qsfp56",
               "100G": "100gbase-x-qsfp28", "400G": "400gbase-x-qsfpdd",
               "800G": "800gbase-x-osfp", "1.6T": "1600gbase-x-osfp"}
@@ -1177,6 +1178,17 @@ def end_name(t):
         ct = t.circuit_termination
         return "%s/%s" % (ct.circuit.cid, ct.term_side)
     return "?"
+def cable_state(c):
+    # the snapshot picture needs a cable's speed, VLANs and VRF, read from its
+    # first interface end: what Nautobot holds, not what the drawing says
+    ts = list(CableToCableTermination.objects.filter(cable=c).select_related(
+        "interface__device", "interface__vrf", "circuit_termination__circuit"))
+    d = {"label": c.label, **{t.cable_end: end_name(t) for t in ts}}
+    i = next((t.interface for t in ts if t.interface_id), None)
+    if i is not None:
+        d.update(type=i.type, vrf=i.vrf.name if i.vrf_id else None,
+                 vlans=sorted(v.vid for v in i.tagged_vlans.all()))
+    return d
 def ips_of(dev):
     return sorted("%s %s/%d" % (i.name, a.host, a.mask_length)
                   for i in dev.interfaces.all() for a in i.ip_addresses.all())
@@ -1196,12 +1208,10 @@ OUT["state"] = {
                  "vrfs": sorted({i.vrf.name for i in d.interfaces.all() if i.vrf_id})}
                 for d in mine(Device.objects.all())
                 .select_related("role", "location", "device_type__manufacturer").order_by("name")],
-    "cables": sorted([{"label": c.label, **{t.cable_end: end_name(t) for t in
-                       CableToCableTermination.objects.filter(cable=c)
-                       .select_related("interface__device", "circuit_termination__circuit")}}
-                      for c in Cable.objects.filter(label__regex=CABLE_RE)],
+    "cables": sorted([cable_state(c) for c in Cable.objects.filter(label__regex=CABLE_RE)],
                      key=lambda x: x["label"]),
     "circuits": [{"cid": c.cid, "provider": c.provider.name,
+                  "capacity": (re.search(r"capacity=([0-9.]+[MGT])", c.description or "") or [None, None])[1],
                   "ends": {t.term_side: t.location.name if t.location else None
                            for t in c.circuit_terminations.all()}}
                  for c in Circuit.objects.filter(description__contains=MARK).order_by("cid")
