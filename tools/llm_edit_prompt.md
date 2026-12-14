@@ -201,6 +201,10 @@ Capacities: 100M, 1G, 2.5G, 5G, 10G, 25G, 40G, 50G, 100G, 200G, 400G, 800G,
 change it ("1G" is 1G, not 10G; a 200G link is "capacity":"200G", not two
 100G links). If the operator gives no speed, leave the link out and list it
 in "skipped": never guess one.
+Every device needs a "role". If the operator names a device without saying
+what it is ("a device named X"), use the plainest word that fits the name
+(a name with "router" in it is a router), else "host", and say so in
+"summary": never leave it out, which loses the whole device.
 Roles are free-form single words: border (border/edge router), router,
 switch, module, server, firewall, dtn, host, storage, controller, ...
 Inside a block, devices are laid out in rows by role: border, router,

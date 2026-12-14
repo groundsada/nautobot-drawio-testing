@@ -133,7 +133,7 @@ and a table counting both apart.
 ## Commands
 
 ```bash
-python3 tools/test_pipeline.py                                    # 99 tests
+python3 tools/test_pipeline.py                                    # 101 tests
 python3 tools/tag_drawio.py tag diagrams/sc26.drawio -o /tmp/t.drawio
 python3 tools/tag_drawio.py check diagrams/sc26.drawio /tmp/t.drawio
 python3 tools/sync_nautobot.py --drawio /tmp/t.drawio --dry-run --skip-cluster

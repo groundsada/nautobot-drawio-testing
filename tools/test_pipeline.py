@@ -2083,6 +2083,29 @@ def test_a_block_that_moves_in_or_out_of_another_is_replaced_not_retyped():
     assert loc.index("retired:") < loc.index("created = obj is None"), "retired after it was reused"
 
 
+
+def test_a_declined_request_is_green_and_corrected_retries_are_not_problems():
+    """"Make it look nicer" came back as a red failed run, and four
+    "no location named 'bl-1'" lines from an attempt the model had already
+    corrected were shown in the reply as if they were still wrong."""
+    import json
+    d, src = _empty("misc")
+    out, pf = os.path.join(d, "o.drawio"), os.path.join(d, "p.json")
+    pathlib.Path(pf).write_text(json.dumps({"edits": [], "error": "no concrete change asked for"}))
+    r = subprocess.run([sys.executable, str(HERE / "llm_edit.py"), "--drawio", src,
+                        "--instruction", "x", "--plan", pf, "-o", out],
+                       capture_output=True, text=True)
+    assert r.returncode == 3, (r.returncode, r.stderr[-200:])
+    assert "! not done: no concrete change asked for" in r.stderr, r.stderr
+    # a device with no role is refused WITH the field named, not "bad role None"
+    r = _edit(src, out, [{"op": "add_location", "name": "A"},
+                         {"op": "add_device", "name": "x1", "in": "A"}])
+    assert 'device \'x1\' needs a "role"' in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:]
+    code = (HERE / "llm_edit.py").read_text()
+    retry = code.split("asking the model to correct it")[1].split("plan, err = ask(")[0]
+    assert 'print("  retry:", x' in retry and 'print("  !", x' not in retry
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())
