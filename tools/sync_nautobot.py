@@ -136,6 +136,11 @@ def extract(path):
             if meta.get("provider"):
                 c["provider"] = meta["provider"]
                 c["_src"]["provider"] = "drawing"
+            # a circuit's own VLANs/VRF and a placeholder id were drawn in its
+            # label but never reached Nautobot
+            for k in ("vrf", "vlans", "cid_source"):
+                if meta.get(k) and meta.get("kind") == "circuit":
+                    c[k] = meta[k]
             if meta.get("vlans"):
                 c["subranges"].append({
                     "sub": meta.get("sub") or cid,
@@ -257,7 +262,9 @@ def extract(path):
             "untagged_edges": model["untagged_edges"]}
 
 
-IFACE_TYPE = {"10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
+IFACE_TYPE = {"100M": "100base-tx", "2.5G": "2.5gbase-t", "5G": "5gbase-t",
+              "1G": "1000base-t", "10G": "10gbase-x-sfpp", "25G": "25gbase-x-sfp28",
+              "40G": "40gbase-x-qsfpp", "50G": "50gbase-x-sfp56", "200G": "200gbase-x-qsfp56",
               "100G": "100gbase-x-qsfp28", "400G": "400gbase-x-qsfpdd",
               "800G": "800gbase-x-osfp", "1.6T": "1600gbase-x-osfp"}
 # attributes that become Device fields; everything else lands in comments
@@ -315,10 +322,18 @@ def extract_inventory(path):
             cables[0]["a_ip"] = o.get("a_ip")
         if o.get("b_ip"):
             cables[0]["b_ip"] = o.get("b_ip")
+        # "vrf": a name for the whole link, or "2018=LHCONE,2000=RE": a VRF
+        # per VLAN, which a physical port cannot hold (it becomes one
+        # sub-interface per VLAN, each in its own VRF)
+        vrf, vlan_vrfs = o.get("vrf") or None, {}
+        if vrf and "=" in vrf:
+            vlan_vrfs = {int(k): v for k, v in (x.split("=", 1) for x in vrf.split(","))}
+            vrf = None
+        link_vids = vids(o.get("vlans")) if o.get("vlans") else []
         links.append({"link_id": o.get("id"), "a": a, "b": b, "capacity": cap,
                       "type": IFACE_TYPE.get(cap, "other"), "cables": cables,
-                      "vlans": vids(o.get("vlans")) or [] if o.get("vlans") else [],
-                      "vrf": o.get("vrf")})
+                      "vlans": sorted(set(link_vids) | set(vlan_vrfs)),
+                      "vrf": vrf, "vlan_vrfs": vlan_vrfs})
     # drawn ports are interfaces even with nothing plugged in. A port a link
     # uses takes the link's type, or the two writes would flip it every run
     # and the no-op check would never pass.
@@ -454,10 +469,38 @@ for L in PAYLOAD.get("locations") or []:
         # adopt a hand-made location of the same name only if no drawing owns it
         obj = by_drawio(Location, L["node_id"]) or Location.objects.filter(
             name=L["name"], parent=parent).exclude(_custom_field_data__has_key="drawio_id").first()
+        want_type = area_t if parent is not None else site_t
+        if obj is not None and obj.location_type_id != want_type.pk and not DRY:
+            # Nautobot refuses to change a location's type, and a block that
+            # moves in or out of another one changes it: delete a top-level
+            # block, add the same name inside another, and the drawing reuses
+            # its shape id. Retire the old row under a key the drawing never
+            # uses; the device pass moves what it held, the prune removes it.
+            obj._custom_field_data = dict(obj._custom_field_data or {}, drawio_id="retired:%s" % (
+                (obj._custom_field_data or {}).get("drawio_id") or obj.pk))
+            obj.validated_save()
+            OUT.setdefault("notes", []).append(
+                "block %s changed between top-level and nested; its old row is replaced" % L["name"])
+            obj = None
         created = obj is None
         if created:
             obj = Location(status=st)
-        save(obj, created, {"name": L["name"], "parent": parent,
+        name = L["name"]
+        if parent is None:
+            # Nautobot requires root-level location names to be unique across
+            # the whole database, so a second drawing with its own "Internet2"
+            # cloud failed to sync and everything inside it cascaded. Each
+            # drawing keeps its own name on the page; the row is suffixed.
+            # Checked on every sync, not just the first: keyed by drawio_id,
+            # the second sync would have renamed the row back and failed again.
+            clash = Location.objects.filter(name=name, parent=None).exclude(
+                pk=obj.pk).first() if not created else Location.objects.filter(
+                name=name, parent=None).first()
+            if clash is not None:
+                name = "%s (%s)" % (L["name"], SCOPE)
+                OUT.setdefault("notes", []).append(
+                    "location %r is taken by another drawing; stored as %r" % (L["name"], name))
+        save(obj, created, {"name": name, "parent": parent,
                             "location_type": area_t if parent is not None else site_t,
                             "physical_address": L.get("address") or "",
                             "description": (L.get("description") or "")[:200],
@@ -652,6 +695,26 @@ def trunk(i, vlans, vrf):
     if changed:
         note("updated")
 
+def subif(parent, vid, vrf_name):
+    # a VRF per VLAN: one virtual sub-interface "<port>.<vid>" in that VRF,
+    # carrying that VLAN. Nautobot holds one VRF per interface, so the
+    # physical port cannot do it.
+    name = "%s.%d" % (parent.name, vid)
+    want_ifaces.add((parent.device_id, name))
+    vlan, v = link_vlan(vid), vrf_for(vrf_name)
+    if DRY:
+        return
+    if v is not None and not v.devices.filter(pk=parent.device_id).exists():
+        v.add_device(parent.device)
+        note("updated")
+    s = Interface.objects.filter(device=parent.device, name=name).first()
+    created = s is None
+    if created:
+        s = Interface(device=parent.device, name=name)
+    save(s, created, {"type": "virtual", "status": st, "parent_interface": parent,
+                      "mode": "access", "untagged_vlan": vlan, "vrf": v,
+                      "description": "managed-by=drawio-pipeline"})
+
 want_ips, want_parents = set(), set()
 def address(i, cidr):
     # put one address on an interface. Nautobot wants a parent prefix for
@@ -670,6 +733,12 @@ def address(i, cidr):
         note("created")
     ip = IPAddress.objects.filter(host=str(net.ip), mask_length=net.network.prefixlen,
                                   parent__namespace=ns).first()
+    if ip is not None and not ours(ip.description):
+        # the same address in two drawings is two different facts; taking the
+        # existing row would move another scope's IP onto this interface
+        OUT.setdefault("notes", []).append(
+            "IP %s belongs to another drawing or was made by hand; left as is" % cidr)
+        return
     if ip is None:
         ip = IPAddress(address=str(net), namespace=ns, status=st, description=DMARK)
         ip.validated_save()
@@ -707,6 +776,9 @@ for l in PAYLOAD.get("links") or []:
                 note("created")
             for i in (ia, ib):
                 trunk(i, l.get("vlans") or [], l.get("vrf"))
+                if i is not None:
+                    for vid, vn in sorted((l.get("vlan_vrfs") or {}).items(), key=lambda kv: int(kv[0])):
+                        subif(i, int(vid), vn)
             if c.get("a_ip"):
                 address(ia, c["a_ip"])
             if c.get("b_ip"):
@@ -733,9 +805,13 @@ for box in PAYLOAD.get("prefixes") or []:
                 p = Prefix(prefix=pfx, namespace=ns, status=st, type="network", description=desc)
                 p.validated_save()
                 note("created")
-            elif MARK not in (p.description or ""):
-                # someone made this prefix by hand: leave it theirs
-                OUT.setdefault("notes", []).append("prefix %s exists and is not managed; left as is" % pfx)
+            elif not ours(p.description):
+                # someone else's row: a hand-made prefix, or another drawing's.
+                # Checking only MARK, cloudramp relabelled campus-dmz's
+                # 2001:db8:100::/48 as its own and left it in that drawing's VRF.
+                whose = "another drawing" if MARK in (p.description or "") else "not managed"
+                OUT.setdefault("notes", []).append(
+                    "prefix %s belongs to %s; left as is" % (pfx, whose))
                 continue
             elif p.description != desc and not DRY:
                 p.description = desc
@@ -771,6 +847,12 @@ for c in PAYLOAD["circuits"]:
         if c.get("subranges"):
             desc.append("vlans=" + ";".join(
                 "%s:%s" % (s["sub"], s["vlans"]) for s in c["subranges"]))
+        elif c.get("vlans"):
+            desc.append("vlans=" + c["vlans"].replace(" ", ""))
+        if c.get("vrf"):
+            desc.append("vrf=" + c["vrf"])
+        if c.get("cid_source") == "derived":
+            desc.append("cid=placeholder")
         # ownership marker: the pruner must never delete a row it did not
         # create. Without this, deleting a circuit from the drawing removed
         # hand-made Nautobot rows that merely shared the WCnn naming shape.
@@ -781,9 +863,14 @@ for c in PAYLOAD["circuits"]:
             exists = Circuit.objects.filter(cid=c["cid"]).exists()
             note("updated" if exists else "created")
             continue
-        obj, created = Circuit.objects.update_or_create(
-            cid=c["cid"], defaults={k: v for k, v in body.items() if k != "cid"})
-        note("created" if created else "updated")
+        # save() writes only a field that differs. update_or_create saved
+        # every circuit on every sync and counted it "updated", so a no-op
+        # run reported changes (and filled Nautobot's change log)
+        obj = Circuit.objects.filter(cid=c["cid"]).first()
+        created = obj is None
+        if created:
+            obj = Circuit(cid=c["cid"])
+        save(obj, created, {k: v for k, v in body.items() if k != "cid"})
     except Exception as e:
         OUT["errors"].append("%s: %s" % (c["cid"], str(e)[:120]))
         note("skipped")
@@ -1062,11 +1149,20 @@ if not DRY and not OUT["errors"]:
         stale_l = [L for L in owned_l if L._custom_field_data.get("drawio_id") not in locmap]
         for L in sorted(guarded("locations", stale_l, len(owned_l)),
                         key=lambda L: -len(L.ancestors()) if hasattr(L, "ancestors") else 0):
+            # a location still holding devices is not an error: the device
+            # prune may have been refused by the bulk gate, and a raw
+            # "protected foreign keys" traceback failed the whole run
+            left = Device.objects.filter(location=L).count()
+            if left:
+                OUT.setdefault("notes", []).append(
+                    "block %s still holds %d device(s); not removed" % (L.name, left))
+                continue
             try:
                 L.delete()
                 pruned["locations"] += 1
             except Exception as e:
-                OUT["errors"].append("could not remove location %s: %s" % (L.name, str(e)[:120]))
+                OUT.setdefault("notes", []).append(
+                    "could not remove block %s: %s" % (L.name, str(e)[:120]))
     for ip in IPAddress.objects.filter(description__contains=MARK):
         if ours(ip.description) and "%s/%d" % (ip.host, ip.mask_length) not in want_ips:
             ip.delete()
@@ -1100,6 +1196,17 @@ def end_name(t):
         ct = t.circuit_termination
         return "%s/%s" % (ct.circuit.cid, ct.term_side)
     return "?"
+def cable_state(c):
+    # the snapshot picture needs a cable's speed, VLANs and VRF, read from its
+    # first interface end: what Nautobot holds, not what the drawing says
+    ts = list(CableToCableTermination.objects.filter(cable=c).select_related(
+        "interface__device", "interface__vrf", "circuit_termination__circuit"))
+    d = {"label": c.label, **{t.cable_end: end_name(t) for t in ts}}
+    i = next((t.interface for t in ts if t.interface_id), None)
+    if i is not None:
+        d.update(type=i.type, vrf=i.vrf.name if i.vrf_id else None,
+                 vlans=sorted(v.vid for v in i.tagged_vlans.all()))
+    return d
 def ips_of(dev):
     return sorted("%s %s/%d" % (i.name, a.host, a.mask_length)
                   for i in dev.interfaces.all() for a in i.ip_addresses.all())
@@ -1119,12 +1226,10 @@ OUT["state"] = {
                  "vrfs": sorted({i.vrf.name for i in d.interfaces.all() if i.vrf_id})}
                 for d in mine(Device.objects.all())
                 .select_related("role", "location", "device_type__manufacturer").order_by("name")],
-    "cables": sorted([{"label": c.label, **{t.cable_end: end_name(t) for t in
-                       CableToCableTermination.objects.filter(cable=c)
-                       .select_related("interface__device", "circuit_termination__circuit")}}
-                      for c in Cable.objects.filter(label__regex=CABLE_RE)],
+    "cables": sorted([cable_state(c) for c in Cable.objects.filter(label__regex=CABLE_RE)],
                      key=lambda x: x["label"]),
     "circuits": [{"cid": c.cid, "provider": c.provider.name,
+                  "capacity": (re.search(r"capacity=([0-9.]+[MGT])", c.description or "") or [None, None])[1],
                   "ends": {t.term_side: t.location.name if t.location else None
                            for t in c.circuit_terminations.all()}}
                  for c in Circuit.objects.filter(description__contains=MARK).order_by("cid")
@@ -1198,9 +1303,12 @@ def apply_remote(payload, expect_noop=False, result_path=None):
     print(json.dumps({k: v for k, v in result.items() if k != "state"}, indent=2))
     if result["errors"]:
         return 1
-    if expect_noop and result.get("created"):
-        print("EXPECTED a no-op re-run but %d object(s) were created -- "
-              "not idempotent" % result["created"], file=sys.stderr)
+    # "updated" counts too: every circuit was rewritten and reported updated on
+    # each run for weeks while this checked only "created"
+    if expect_noop and (result.get("created") or result.get("updated")):
+        print("EXPECTED a no-op re-run but %d object(s) were created and %d updated -- "
+              "not idempotent" % (result.get("created", 0), result.get("updated", 0)),
+              file=sys.stderr)
         return 1
     return 0
 

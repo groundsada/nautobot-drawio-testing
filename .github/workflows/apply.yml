@@ -138,10 +138,15 @@ jobs:
             n=$(basename "$f" .drawio)
             python3 tools/tag_drawio.py tag "$f" -o "/tmp/tagged-$n.drawio"
             python3 tools/sync_nautobot.py --drawio "/tmp/tagged-$n.drawio" --apply \
-              --result "/tmp/result-$n.json"
+              --result "/tmp/result-$n.json" --json "/tmp/model-$n.json"
             # second run must create nothing
             python3 tools/sync_nautobot.py --drawio "/tmp/tagged-$n.drawio" --apply --expect-noop
-            { echo "#### $n"; echo; python3 tools/nautobot_view.py "/tmp/result-$n.json"; echo; } >> /tmp/nautobot.md
+            # the drawing and Nautobot counted separately; exit 1 means they
+            # differ, which the table says, so it must not stop the loop
+            python3 tools/nautobot_snapshot.py "/tmp/result-$n.json" -o "/tmp/snap-$n.drawio" \
+              --model "/tmp/model-$n.json" --table "/tmp/table-$n.md" >/dev/null || [ $? -eq 1 ]
+            { echo "#### $n"; echo; cat "/tmp/table-$n.md"; echo; \
+              python3 tools/nautobot_view.py "/tmp/result-$n.json"; echo; } >> /tmp/nautobot.md
           done
 
       - name: show what Nautobot holds
