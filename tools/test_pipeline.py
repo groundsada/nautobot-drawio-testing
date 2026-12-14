@@ -1866,6 +1866,41 @@ def test_panels_and_blocks_never_end_on_each_other_or_the_title():
     assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
 
 
+
+def test_a_new_block_goes_past_a_note_beside_the_last_one():
+    """Found by fuzzing: a note beside a block, then another block, and the
+    new block was placed 80px right of the BLOCK, straight over the note."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk2"},
+        {"op": "add_note", "text": "demo at 2pm", "near": "Blk2"},
+        {"op": "add_location", "name": "Blk9"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
+
+def test_a_block_that_grows_does_not_cover_its_own_note():
+    """Found by fuzzing: a note beside a block, then a cluster added inside
+    it, and the block grew right over the note. settle() knew only blocks and
+    free panels."""
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk2"},
+        {"op": "add_cluster", "name": "Cl4", "in": "Blk2", "count": 9, "prefix": "c4-", "role": "dtn"},
+        {"op": "add_location", "name": "Blk5"},
+        {"op": "add_note", "text": "note 60", "near": "Blk2"},
+        {"op": "add_cluster", "name": "Cl7", "in": "Cl4", "count": 8, "prefix": "c7-", "role": "server"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # the note is still beside its block, not dropped somewhere unrelated
+    ed = llm_edit.Edit(out)
+    note = ed.objects("note")[0]
+    assert ed.find("Blk2").get("id") == note.get("near")
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())

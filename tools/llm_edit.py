@@ -1534,6 +1534,9 @@ class Edit:
     def place_block(self):
         """Free spot for a new block: a new column right of everything."""
         xs = [self.geo(o) for o in self.objects("location") if not o.get("parent_location")]
+        # a note stuck beside a block is part of the row: a new block went
+        # right over it
+        xs += [self.geo(o) for o in self.objects() if o.get("kind") in ("note", "prefixes") and o.get("near")]
         if not xs:
             # the first block of a fresh diagram goes under the title; the
             # legend gives way if it is in the way (settle)
@@ -2886,16 +2889,36 @@ class Edit:
                         % ("note" if look == "note" else look + " panel",
                            " %s" % o.get("title") if o.get("title") else ""))
 
-    def beside(self, near, w, h):
+    def settle_notes(self):
+        """A note beside a block is moved again when the block grew over it
+        (a cluster added later) or the legend dropped onto it. Found by
+        fuzzing: settle() only knew about blocks and free panels."""
+        for o in self.objects("note"):
+            near = self.get(o.get("near")) if o.get("near") else None
+            if near is None or near.get("source"):
+                continue
+            x, y, w, h = self.geo(o)[2:]
+            rects = self.beside_obstacles(near, o)
+            if near.get("kind") == "location":
+                rects.append(self.geo(near)[2:])
+            if any(x < rx + rw and rx < x + w and y < ry + rh and ry < y + h
+                   for rx, ry, rw, rh in rects):
+                nx, ny = self.beside(near, w, h, skip=o)
+                self.shift(o, nx - x, ny - y)
+
+    def beside_obstacles(self, near, skip=None):
+        own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
+        rects = [self.geo(o)[2:] for o in self.objects()
+                 if o.get("kind") in ("location", "device", "note", "prefixes")
+                 and o.get("id") not in own and not o.get("parent_location") and o is not skip]
+        return rects + [b for _, b in self.fixed()]
+
+    def beside(self, near, w, h, skip=None):
         """A free spot for a w x h note next to `near`: right of it, then
         below, left, above. Always right of it landed a booth's note on the
         NOC block beside it, and the whole edit failed on the overlap."""
         _, _, x, y, nw, nh = self.geo(near)
-        own = set(_ancestors(self.root, near.get("location") or near.get("id"))) | {near.get("id")}
-        rects = [self.geo(o)[2:] for o in self.objects()
-                 if o.get("kind") in ("location", "device", "note", "prefixes")
-                 and o.get("id") not in own and not o.get("parent_location")]
-        rects += [b for _, b in self.fixed()]
+        rects = self.beside_obstacles(near, skip)
         for cx, cy in ((x + nw + 12, y), (x, y + nh + 12), (x - w - 12, y), (x, y - h - 12)):
             if cx < 0 or cy < 0:
                 continue
@@ -2959,6 +2982,7 @@ class Edit:
                     self.place_panel(o, {}, self.callout_x(links))
             if self.new_callouts:
                 self.settle()
+            self.settle_notes()
             self.claim_ports()
             self.reroute()
             self.declutter()
