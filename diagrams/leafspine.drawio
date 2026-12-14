@@ -79,30 +79,25 @@
         </object>
         <object id="dev-spine-1-1" label="spine-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="56" y="241" width="208" height="80" as="geometry" />
+            <mxGeometry x="266" y="241" width="208" height="80" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-spine-2-1" label="spine-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="278" y="241" width="208" height="80" as="geometry" />
+            <mxGeometry x="488" y="241" width="208" height="80" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-1-1" label="leaf-1" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="546" y="261" width="104" height="40" as="geometry" />
+            <mxGeometry x="756" y="261" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
         <object id="dev-leaf-2-1" label="leaf-2" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="756" y="261" width="104" height="40" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="dev-leaf-3-1" label="leaf-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
-          <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
             <mxGeometry x="966" y="261" width="104" height="40" as="geometry" />
           </mxCell>
         </object>
-        <object id="dev-leaf-4-1" label="leaf-4" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
+        <object id="dev-leaf-3-1" label="leaf-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7050" port_sides="all">
           <mxCell style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontFamily=Helvetica;fillColor=#0f766e;strokeColor=#134e4a;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
             <mxGeometry x="1176" y="261" width="104" height="40" as="geometry" />
           </mxCell>
@@ -294,56 +289,6 @@
         </object>
         <object id="p-leaf-3-ethernet9-1" label="Ethernet9" kind="port" device="dev-leaf-3-1" side="bottom">
           <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
-            <mxGeometry x="29" y="35" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet0-1" label="Ethernet0" kind="port" device="dev-leaf-4-1" side="top">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="12" y="-5" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet1-1" label="Ethernet1" kind="port" device="dev-leaf-4-1" side="top">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="29" y="-5" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet2-1" label="Ethernet2" kind="port" device="dev-leaf-4-1" side="top">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="47" y="-5" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet3-1" label="Ethernet3" kind="port" device="dev-leaf-4-1" side="top">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="64" y="-5" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet4-1" label="Ethernet4" kind="port" device="dev-leaf-4-1" side="top">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=0;spacingLeft=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="81" y="-5" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet5-1" label="Ethernet5" kind="port" device="dev-leaf-4-1" side="right">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;horizontal=1;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="99" y="15" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet6-1" label="Ethernet6" kind="port" device="dev-leaf-4-1" side="bottom">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="81" y="35" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet7-1" label="Ethernet7" kind="port" device="dev-leaf-4-1" side="bottom">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="64" y="35" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet8-1" label="Ethernet8" kind="port" device="dev-leaf-4-1" side="bottom">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-4-1">
-            <mxGeometry x="47" y="35" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet9-1" label="Ethernet9" kind="port" device="dev-leaf-4-1" side="bottom">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-4-1">
             <mxGeometry x="29" y="35" width="10" height="10" as="geometry" />
           </mxCell>
         </object>
@@ -601,8 +546,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="598" y="225" />
-                <mxPoint x="160" y="225" />
+                <mxPoint x="808" y="225" />
+                <mxPoint x="370" y="225" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -622,8 +567,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="808" y="225" />
-                <mxPoint x="160" y="225" />
+                <mxPoint x="1018" y="225" />
+                <mxPoint x="370" y="225" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -635,7 +580,7 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-2-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="808" y="245" />
+                <mxPoint x="1018" y="245" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -647,8 +592,8 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.332;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1018" y="225" />
-                <mxPoint x="160" y="225" />
+                <mxPoint x="1228" y="225" />
+                <mxPoint x="370" y="225" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -660,7 +605,7 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.332;entryY=1.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-2-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="1018" y="245" />
+                <mxPoint x="1228" y="245" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -668,38 +613,13 @@
         <mxCell id="lbl-link-6-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-6">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
-        <object id="link-7" label="" kind="link" capacity="400G" source="dev-leaf-4-1" target="dev-spine-1-1" count="1" a_ports="Ethernet9" b_ports="Ethernet0">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.327;exitY=1.0;entryX=0.332;entryY=0.0;" edge="1" parent="1" source="dev-leaf-4-1" target="dev-spine-1-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1228" y="225" />
-                <mxPoint x="160" y="225" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-7-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-7">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-8" label="" kind="link" capacity="400G" source="dev-leaf-4-1" target="dev-spine-2-1" count="1" a_ports="Ethernet0" b_ports="Ethernet0">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=0.0;entryX=0.332;entryY=0.0;" edge="1" parent="1" source="dev-leaf-4-1" target="dev-spine-2-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1228" y="245" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-8-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-8">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
         <object id="link-9" label="" kind="link" capacity="100G" source="dev-gpu-a1-1" target="dev-leaf-1-1" count="1" a_ports="Ethernet0" b_ports="Ethernet8">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-gpu-a1-1" target="dev-leaf-1-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="262" y="552" />
-                <mxPoint x="598" y="552" />
-                <mxPoint x="598" y="321" />
+                <mxPoint x="808" y="552" />
+                <mxPoint x="808" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -712,8 +632,8 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="400" y="552" />
-                <mxPoint x="614" y="552" />
-                <mxPoint x="614" y="321" />
+                <mxPoint x="824" y="552" />
+                <mxPoint x="824" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -726,9 +646,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="538" y="552" />
-                <mxPoint x="530" y="552" />
-                <mxPoint x="530" y="241" />
-                <mxPoint x="580" y="241" />
+                <mxPoint x="712" y="552" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="790" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -741,8 +661,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="676" y="552" />
-                <mxPoint x="676" y="321" />
-                <mxPoint x="632" y="321" />
+                <mxPoint x="712" y="552" />
+                <mxPoint x="712" y="321" />
+                <mxPoint x="842" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -755,9 +676,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="262" y="718" />
-                <mxPoint x="502" y="718" />
-                <mxPoint x="502" y="241" />
-                <mxPoint x="598" y="241" />
+                <mxPoint x="712" y="718" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="808" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -770,9 +691,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="400" y="718" />
-                <mxPoint x="502" y="718" />
-                <mxPoint x="502" y="241" />
-                <mxPoint x="614" y="241" />
+                <mxPoint x="712" y="718" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="824" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -786,9 +707,9 @@
               <Array as="points">
                 <mxPoint x="538" y="718" />
                 <mxPoint x="570" y="718" />
-                <mxPoint x="570" y="317" />
-                <mxPoint x="670" y="317" />
-                <mxPoint x="670" y="281" />
+                <mxPoint x="570" y="337" />
+                <mxPoint x="880" y="337" />
+                <mxPoint x="880" y="281" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -801,9 +722,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="676" y="718" />
-                <mxPoint x="708" y="718" />
-                <mxPoint x="708" y="241" />
-                <mxPoint x="632" y="241" />
+                <mxPoint x="712" y="718" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="842" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -817,8 +738,8 @@
               <Array as="points">
                 <mxPoint x="298" y="588" />
                 <mxPoint x="298" y="337" />
-                <mxPoint x="808" y="337" />
-                <mxPoint x="808" y="321" />
+                <mxPoint x="1018" y="337" />
+                <mxPoint x="1018" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -831,9 +752,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="436" y="588" />
-                <mxPoint x="502" y="588" />
-                <mxPoint x="502" y="321" />
-                <mxPoint x="824" y="321" />
+                <mxPoint x="436" y="337" />
+                <mxPoint x="1034" y="337" />
+                <mxPoint x="1034" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -846,10 +767,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="574" y="588" />
-                <mxPoint x="574" y="317" />
-                <mxPoint x="666" y="317" />
-                <mxPoint x="666" y="241" />
-                <mxPoint x="790" y="241" />
+                <mxPoint x="574" y="337" />
+                <mxPoint x="712" y="337" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="1000" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -863,7 +784,7 @@
               <Array as="points">
                 <mxPoint x="712" y="588" />
                 <mxPoint x="712" y="321" />
-                <mxPoint x="842" y="321" />
+                <mxPoint x="1052" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -877,9 +798,9 @@
               <Array as="points">
                 <mxPoint x="298" y="754" />
                 <mxPoint x="298" y="337" />
-                <mxPoint x="502" y="337" />
-                <mxPoint x="502" y="241" />
-                <mxPoint x="808" y="241" />
+                <mxPoint x="712" y="337" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="1018" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -892,9 +813,10 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="436" y="754" />
-                <mxPoint x="502" y="754" />
-                <mxPoint x="502" y="241" />
-                <mxPoint x="824" y="241" />
+                <mxPoint x="436" y="337" />
+                <mxPoint x="712" y="337" />
+                <mxPoint x="712" y="241" />
+                <mxPoint x="1034" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -907,9 +829,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="574" y="754" />
-                <mxPoint x="574" y="317" />
-                <mxPoint x="880" y="317" />
-                <mxPoint x="880" y="281" />
+                <mxPoint x="574" y="337" />
+                <mxPoint x="1090" y="337" />
+                <mxPoint x="1090" y="281" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -923,7 +845,7 @@
               <Array as="points">
                 <mxPoint x="712" y="754" />
                 <mxPoint x="712" y="241" />
-                <mxPoint x="842" y="241" />
+                <mxPoint x="1052" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -937,7 +859,7 @@
               <Array as="points">
                 <mxPoint x="994" y="552" />
                 <mxPoint x="994" y="321" />
-                <mxPoint x="1018" y="321" />
+                <mxPoint x="1228" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -951,7 +873,7 @@
               <Array as="points">
                 <mxPoint x="1132" y="552" />
                 <mxPoint x="1132" y="321" />
-                <mxPoint x="1034" y="321" />
+                <mxPoint x="1244" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -965,7 +887,7 @@
               <Array as="points">
                 <mxPoint x="1270" y="552" />
                 <mxPoint x="1270" y="321" />
-                <mxPoint x="1052" y="321" />
+                <mxPoint x="1262" y="321" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -978,8 +900,8 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1408" y="552" />
-                <mxPoint x="1090" y="552" />
-                <mxPoint x="1090" y="281" />
+                <mxPoint x="1300" y="552" />
+                <mxPoint x="1300" y="281" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -992,9 +914,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="994" y="718" />
-                <mxPoint x="950" y="718" />
-                <mxPoint x="950" y="241" />
-                <mxPoint x="1000" y="241" />
+                <mxPoint x="1086" y="718" />
+                <mxPoint x="1086" y="241" />
+                <mxPoint x="1210" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1007,9 +929,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1132" y="718" />
-                <mxPoint x="1086" y="718" />
-                <mxPoint x="1086" y="241" />
-                <mxPoint x="1018" y="241" />
+                <mxPoint x="1100" y="718" />
+                <mxPoint x="1100" y="241" />
+                <mxPoint x="1228" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1022,9 +944,9 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1270" y="718" />
-                <mxPoint x="1086" y="718" />
-                <mxPoint x="1086" y="241" />
-                <mxPoint x="1052" y="241" />
+                <mxPoint x="1302" y="718" />
+                <mxPoint x="1302" y="241" />
+                <mxPoint x="1262" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1037,132 +959,14 @@
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
                 <mxPoint x="1408" y="718" />
-                <mxPoint x="1086" y="718" />
-                <mxPoint x="1086" y="241" />
-                <mxPoint x="1034" y="241" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-32-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-32">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-33" label="" kind="link" capacity="100G" source="dev-gpu-b1-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet8">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b1-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1030" y="588" />
-                <mxPoint x="1030" y="321" />
-                <mxPoint x="1228" y="321" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-33-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-33">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-34" label="" kind="link" capacity="100G" source="dev-gpu-b2-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet7">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.663;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b2-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1168" y="588" />
-                <mxPoint x="1168" y="321" />
-                <mxPoint x="1244" y="321" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-34-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-34">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-35" label="" kind="link" capacity="100G" source="dev-gpu-b3-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.327;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b3-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1306" y="588" />
-                <mxPoint x="1306" y="241" />
-                <mxPoint x="1210" y="241" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-35-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-35">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-36" label="" kind="link" capacity="100G" source="dev-gpu-b4-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet6">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.827;entryY=1.0;" edge="1" parent="1" source="dev-gpu-b4-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1444" y="588" />
-                <mxPoint x="1444" y="556" />
-                <mxPoint x="1262" y="556" />
-                <mxPoint x="1262" y="321" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-36-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-36">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-37" label="" kind="link" capacity="100G" source="dev-gpu-b5-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet2">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b5-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1030" y="754" />
-                <mxPoint x="1086" y="754" />
-                <mxPoint x="1086" y="241" />
-                <mxPoint x="1228" y="241" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-37-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-37">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-38" label="" kind="link" capacity="100G" source="dev-gpu-b6-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet3">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.663;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b6-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1168" y="754" />
-                <mxPoint x="1168" y="556" />
-                <mxPoint x="1160" y="556" />
-                <mxPoint x="1160" y="241" />
+                <mxPoint x="1302" y="718" />
+                <mxPoint x="1302" y="241" />
                 <mxPoint x="1244" y="241" />
               </Array>
             </mxGeometry>
           </mxCell>
         </object>
-        <mxCell id="lbl-link-38-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-38">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-39" label="" kind="link" capacity="100G" source="dev-gpu-b7-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet5">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-gpu-b7-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1306" y="754" />
-                <mxPoint x="1306" y="281" />
-                <mxPoint x="1300" y="281" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-39-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-39">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-40" label="" kind="link" capacity="100G" source="dev-gpu-b8-1" target="dev-leaf-4-1" count="1" a_ports="Ethernet1" b_ports="Ethernet4">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=2;strokeColor=#111827;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1.0;exitY=0.5;entryX=0.827;entryY=0.0;" edge="1" parent="1" source="dev-gpu-b8-1" target="dev-leaf-4-1">
-            <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1444" y="754" />
-                <mxPoint x="1444" y="722" />
-                <mxPoint x="1302" y="722" />
-                <mxPoint x="1302" y="241" />
-                <mxPoint x="1262" y="241" />
-              </Array>
-            </mxGeometry>
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-40-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-40">
+        <mxCell id="lbl-link-32-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-32">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
         <object id="dev-spine-3-1" label="spine-3" kind="device" role="switch" location="loc-dc1-1" manufacturer="Arista" model="7800" icon="switch" port_sides="all">
@@ -1194,7 +998,7 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="dev-leaf-1-1" target="dev-spine-3-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="598" y="245" />
+                <mxPoint x="808" y="245" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1206,7 +1010,7 @@
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=0.5;entryY=1.0;" edge="1" parent="1" source="dev-leaf-2-1" target="dev-spine-3-1">
             <mxGeometry relative="1" as="geometry">
               <Array as="points">
-                <mxPoint x="808" y="245" />
+                <mxPoint x="1018" y="245" />
               </Array>
             </mxGeometry>
           </mxCell>
@@ -1217,21 +1021,10 @@
         <object id="link-43" label="" kind="link" capacity="400G" source="dev-leaf-3-1" target="dev-spine-3-1" count="1" a_ports="Ethernet10" b_ports="Ethernet0">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="dev-leaf-3-1" target="dev-spine-3-1">
             <mxGeometry relative="1" as="geometry">
-              <Array as="points">
-                <mxPoint x="1018" y="245" />
-              </Array>
-            </mxGeometry>
+              </mxGeometry>
           </mxCell>
         </object>
         <mxCell id="lbl-link-43-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-43">
-          <mxGeometry x="0" relative="1" as="geometry" />
-        </mxCell>
-        <object id="link-44" label="" kind="link" capacity="400G" source="dev-leaf-4-1" target="dev-spine-3-1" count="1" a_ports="Ethernet10" b_ports="Ethernet1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=24;endArrow=none;html=1;jumpStyle=gap;strokeWidth=4;strokeColor=#2563eb;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.163;exitY=1.0;entryX=1.0;entryY=0.5;" edge="1" parent="1" source="dev-leaf-4-1" target="dev-spine-3-1">
-            <mxGeometry relative="1" as="geometry" />
-          </mxCell>
-        </object>
-        <mxCell id="lbl-link-44-1" value="" style="edgeLabel;html=1;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" vertex="1" parent="link-44">
           <mxGeometry x="0" relative="1" as="geometry" />
         </mxCell>
         <object id="p-leaf-1-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-1-1" side="bottom">
@@ -1246,11 +1039,6 @@
         </object>
         <object id="p-leaf-3-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-3-1" side="bottom">
           <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-3-1">
-            <mxGeometry x="12" y="35" width="10" height="10" as="geometry" />
-          </mxCell>
-        </object>
-        <object id="p-leaf-4-ethernet10-1" label="Ethernet10" kind="port" device="dev-leaf-4-1" side="bottom">
-          <mxCell style="rounded=0;html=1;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1;fontFamily=Helvetica;fontSize=7;fontColor=#334155;labelPosition=center;verticalLabelPosition=middle;align=right;verticalAlign=middle;horizontal=0;spacingRight=12;" vertex="1" parent="dev-leaf-4-1">
             <mxGeometry x="12" y="35" width="10" height="10" as="geometry" />
           </mxCell>
         </object>
