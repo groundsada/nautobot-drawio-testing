@@ -1837,6 +1837,35 @@ def test_the_draw_workflow_posts_a_nautobot_snapshot_next_to_the_drawing():
     assert "nautobot_snapshot.py" in ap and "--model" in ap
 
 
+
+def test_panels_and_blocks_never_end_on_each_other_or_the_title():
+    """Found by fuzzing random plans (28% of them were refused for an overlap):
+    a prefix box added before any block was pushed up into the title band by
+    the next block, and a panel and a block chased each other until settle
+    gave up at 60 pushes with the overlap still there."""
+    # a box first, then a block: the box was on the block and settle failed
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_prefixes", "title": "P", "prefixes": ["10.166.0.0/16"]},
+        {"op": "add_location", "name": "Blk5"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+    # a box pushed off a growing block went up into the title
+    d, src = _empty("fz")
+    out = os.path.join(d, "o.drawio")
+    r = _edit(src, out, [
+        {"op": "add_location", "name": "Blk0"},
+        {"op": "add_prefixes", "title": "P", "prefixes": ["10.6.0.0/16"]},
+        {"op": "add_prefixes", "title": "Q", "prefixes": ["10.7.0.0/16"]},
+        {"op": "add_device", "names": ["d6", "d7", "d8"], "role": "server", "in": "Blk0"},
+        {"op": "add_device", "names": ["d9", "d10"], "role": "border", "in": "Blk0", "shape": "firewall"},
+        {"op": "add_device", "names": ["d11", "d12", "d13"], "role": "access", "in": "Blk0"},
+        {"op": "add_cluster", "name": "Cl1", "in": "Blk0", "count": 3, "prefix": "c1-", "role": "dtn"}])
+    assert r.returncode == 0, r.stdout[-300:] + r.stderr[-300:]
+    assert not llm_edit.overlaps(out), llm_edit.overlaps(out)
+
+
 # --------------------------------------------------------------- runner
 def main():
     tests = [(n, f) for n, f in sorted(globals().items())

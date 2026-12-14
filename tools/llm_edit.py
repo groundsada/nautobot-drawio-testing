@@ -1419,6 +1419,20 @@ class Edit:
                 mover = b if gb[1] >= ga[1] else a
                 self.shift_block(mover, 0, oy)
             self.log.append("moved %s to make room" % self.name_of(mover))
+        # 60 pushes without settling: panels and blocks were chasing each
+        # other. Lay the free panels out in one row under the blocks (what
+        # place_panel does for a new one) and settle again, once.
+        if not getattr(self, "repacked", False):
+            self.repacked = True
+            panels = [o for o in self.objects() if o.get("kind") in ("note", "prefixes")
+                      and not o.get("near") and not o.get("pinned")]
+            tops = [self.geo(b) for b in self.objects("location") if not b.get("parent_location")]
+            y, x = max((g[3] + g[5] for g in tops), default=110) + 40, 40
+            for o in panels:
+                g = self.geo(o)
+                self.shift(o, x - g[2], y - g[3])
+                x += g[4] + 40
+            self.settle()
 
     def claim_ports(self):
         """A link into a device with drawn ports plugs into real ones.
